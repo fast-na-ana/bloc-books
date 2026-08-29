@@ -79,15 +79,6 @@
       "section": "Billing"
     },
     {
-      "fieldname": "fromLead",
-      "label": "From Lead",
-      "fieldtype": "Link",
-      "target": "Lead",
-      "readOnly": true,
-      "section": "References"
-    },
-
-    {
       "fieldname": "loyaltyProgram",
       "label": "Loyalty Program",
       "fieldtype": "Link",
@@ -132,5 +123,9 @@
     "role",
     "taxId"
   ],
-  "keywordFields": ["name", "email", "role"]
+  "keywordFields": [
+    "name",
+    "email",
+    "role"
+  ]
 }

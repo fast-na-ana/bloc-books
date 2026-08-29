@@ -17,10 +17,6 @@ import SerialNumberSeries from 'fyo/models/SerialNumberSeries';
 export async function validateBatch(
   doc: StockMovement | StockTransfer | Invoice
 ) {
-  if (doc.schemaName === ModelNameEnum.SalesQuote) {
-    return;
-  }
-
   if (
     doc.schemaName === ModelNameEnum.PurchaseInvoice ||
     doc.schemaName === ModelNameEnum.PurchaseReceipt ||
@@ -86,9 +82,6 @@ async function validateItemRowBatch(
 }
 
 export async function validateSerialNumber(doc: StockMovement | StockTransfer) {
-  if (doc.schemaName === ModelNameEnum.SalesQuote) {
-    return;
-  }
   if (doc.isCancelled) {
     return;
   }
@@ -101,9 +94,6 @@ export async function validateSerialNumber(doc: StockMovement | StockTransfer) {
 async function validateItemRowSerialNumber(
   row: StockMovementItem | StockTransferItem
 ) {
-  if (row.parentdoc?.schemaName === ModelNameEnum.SalesQuote) {
-    return;
-  }
   const idx = row.idx ?? 0;
   const item = row.item;
 

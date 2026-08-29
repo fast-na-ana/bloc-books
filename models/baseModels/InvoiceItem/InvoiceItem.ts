@@ -61,10 +61,7 @@ export abstract class InvoiceItem extends Doc {
   isFreeItem?: boolean;
 
   get isSales() {
-    return (
-      this.schemaName === 'SalesInvoiceItem' ||
-      this.schemaName === 'SalesQuoteItem'
-    );
+    return this.schemaName === 'SalesInvoiceItem';
   }
 
   get date() {

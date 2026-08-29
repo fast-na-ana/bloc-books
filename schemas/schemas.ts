@@ -17,7 +17,6 @@ import Misc from './app/Misc.json';
 import NumberSeries from './app/NumberSeries.json';
 import SerialNumberSeries from './app/SerialNumberSeries.json';
 import Party from './app/Party.json';
-import Lead from './app/Lead.json';
 import LoyaltyProgram from './app/LoyaltyProgram.json';
 import LoyaltyPointEntry from './app/LoyaltyPointEntry.json';
 import CollectionRulesItems from './app/CollectionRulesItems.json';
@@ -37,8 +36,6 @@ import PurchaseInvoice from './app/PurchaseInvoice.json';
 import PurchaseInvoiceItem from './app/PurchaseInvoiceItem.json';
 import SalesInvoice from './app/SalesInvoice.json';
 import SalesInvoiceItem from './app/SalesInvoiceItem.json';
-import SalesQuote from './app/SalesQuote.json';
-import SalesQuoteItem from './app/SalesQuoteItem.json';
 import SetupWizard from './app/SetupWizard.json';
 import Tax from './app/Tax.json';
 import TaxDetail from './app/TaxDetail.json';
@@ -114,7 +111,6 @@ export const appSchemas: Schema[] | SchemaStub[] = [
   AccountingLedgerEntry as Schema,
 
   Party as Schema,
-  Lead as Schema,
   Address as Schema,
   ItemGroup as Schema,
   Item as Schema,
@@ -136,12 +132,10 @@ export const appSchemas: Schema[] | SchemaStub[] = [
   ItemEnquiry as Schema,
   SalesInvoice as Schema,
   PurchaseInvoice as Schema,
-  SalesQuote as Schema,
 
   InvoiceItem as Schema,
   SalesInvoiceItem as SchemaStub,
   PurchaseInvoiceItem as SchemaStub,
-  SalesQuoteItem as SchemaStub,
   CouponCode as Schema,
   AppliedCouponCodes as Schema,
 

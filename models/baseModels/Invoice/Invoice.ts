@@ -114,13 +114,7 @@ export abstract class Invoice extends Transactional {
   pricingRuleDetail?: PricingRuleDetail[];
 
   get isSales() {
-    return (
-      this.schemaName === 'SalesInvoice' || this.schemaName == 'SalesQuote'
-    );
-  }
-
-  get isQuote() {
-    return this.schemaName == 'SalesQuote';
+    return this.schemaName === 'SalesInvoice';
   }
 
   get enableDiscounting() {
@@ -196,9 +190,6 @@ export abstract class Invoice extends Transactional {
 
   async validate() {
     await super.validate();
-    if (this.isQuote) {
-      return;
-    }
     if (!this.submitted && this.loyaltyProgram) {
       const isExpiredOrMaxed = await isLoyaltyProgramExpiredAndMaxed(
         this.fyo,
@@ -284,10 +275,6 @@ export abstract class Invoice extends Transactional {
       await this._updateIsItemsReturned();
       this.reduceUsedCountOfCoupons();
       await this.updateIsItemsFullyReturned(this);
-    }
-
-    if (this.isQuote) {
-      return;
     }
 
     let lpAddedBaseGrandTotal: Money | undefined;
@@ -998,7 +985,7 @@ export abstract class Invoice extends Transactional {
   }
 
   async _updateIsItemsReturned() {
-    if (!this.isReturn || !this.returnAgainst || this.isQuote) {
+    if (!this.isReturn || !this.returnAgainst) {
       return;
     }
 
@@ -1058,7 +1045,7 @@ export abstract class Invoice extends Transactional {
   }
 
   async _validateHasLinkedReturnInvoices() {
-    if (!this.name || this.isReturn || this.isQuote) {
+    if (!this.name || this.isReturn) {
       return;
     }
 

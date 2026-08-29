@@ -36,10 +36,6 @@
           "label": "Sales Invoice"
         },
         {
-          "value": "SalesQuote",
-          "label": "Sales Quote"
-        },
-        {
           "value": "PurchaseInvoice",
           "label": "Purchase Invoice"
         },
@@ -79,5 +75,9 @@
       "readOnly": true
     }
   ],
-  "quickEditFields": ["referenceType", "start", "padZeros"]
+  "quickEditFields": [
+    "referenceType",
+    "start",
+    "padZeros"
+  ]
 }

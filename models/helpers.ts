@@ -2,13 +2,7 @@ import {
   AccountRootType,
   AccountRootTypeEnum,
 } from './baseModels/Account/types';
-import {
-  Action,
-  ColumnConfig,
-  DocStatus,
-  LeadStatus,
-  RenderData,
-} from 'fyo/model/types';
+import { Action, ColumnConfig, DocStatus, RenderData } from 'fyo/model/types';
 import { Fyo, t } from 'fyo';
 import { InvoiceStatus, ModelNameEnum } from './types';
 
@@ -22,7 +16,6 @@ import { CouponCode } from './baseModels/CouponCode/CouponCode';
 import { DateTime } from 'luxon';
 import { Doc } from 'fyo/model/doc';
 import { Invoice } from './baseModels/Invoice/Invoice';
-import { Lead } from './baseModels/Lead/Lead';
 import { LoyaltyProgram } from './baseModels/LoyaltyProgram/LoyaltyProgram';
 import { Money } from 'pesa';
 import { Party } from './baseModels/Party/Party';
@@ -30,7 +23,6 @@ import { PricingRule } from './baseModels/PricingRule/PricingRule';
 import { Router } from 'vue-router';
 import { Item } from 'models/baseModels/Item/Item';
 import { SalesInvoice } from './baseModels/SalesInvoice/SalesInvoice';
-import { SalesQuote } from './baseModels/SalesQuote/SalesQuote';
 import { StockMovement } from './inventory/StockMovement';
 import { StockTransfer } from './inventory/StockTransfer';
 import { ValidationError } from 'fyo/utils/errors';
@@ -52,17 +44,6 @@ import {
   generateSerialNumbersForItem,
   generateBatchForItem,
 } from './inventory/helpers';
-
-export function getQuoteActions(
-  fyo: Fyo,
-  schemaName: ModelNameEnum.SalesQuote
-): Action[] {
-  return [getMakeInvoiceAction(fyo, schemaName)];
-}
-
-export function getLeadActions(fyo: Fyo): Action[] {
-  return [getCreateCustomerAction(fyo), getSalesQuoteAction(fyo)];
-}
 
 export function getInvoiceActions(
   fyo: Fyo,
@@ -171,10 +152,7 @@ export function getMakeStockTransferAction(
 
 export function getMakeInvoiceAction(
   fyo: Fyo,
-  schemaName:
-    | ModelNameEnum.Shipment
-    | ModelNameEnum.PurchaseReceipt
-    | ModelNameEnum.SalesQuote
+  schemaName: ModelNameEnum.Shipment | ModelNameEnum.PurchaseReceipt
 ): Action {
   let label = fyo.t`Sales Invoice`;
   if (schemaName === ModelNameEnum.PurchaseReceipt) {
@@ -184,15 +162,9 @@ export function getMakeInvoiceAction(
   return {
     label,
     group: fyo.t`Create`,
-    condition: (doc: Doc) => {
-      if (schemaName === ModelNameEnum.SalesQuote) {
-        return doc.isSubmitted;
-      } else {
-        return doc.isSubmitted && !doc.backReference;
-      }
-    },
+    condition: (doc: Doc) => doc.isSubmitted && !doc.backReference,
     action: async (doc: Doc) => {
-      const invoice = await (doc as SalesQuote | StockTransfer).getInvoice();
+      const invoice = await (doc as StockTransfer).getInvoice();
       if (!invoice || !invoice.name) {
         return;
       }
@@ -200,37 +172,6 @@ export function getMakeInvoiceAction(
       const { routeTo } = await import('src/utils/ui');
       const path = `/edit/${invoice.schemaName}/${invoice.name}`;
       await routeTo(path);
-    },
-  };
-}
-
-export function getCreateCustomerAction(fyo: Fyo): Action {
-  return {
-    group: fyo.t`Create`,
-    label: fyo.t`Customer`,
-    condition: (doc: Doc) => !doc.notInserted,
-    action: async (doc: Doc, router) => {
-      const customerData = (doc as Lead).createCustomer();
-
-      if (!customerData.name) {
-        return;
-      }
-      await router.push(`/edit/Party/${customerData.name}`);
-    },
-  };
-}
-
-export function getSalesQuoteAction(fyo: Fyo): Action {
-  return {
-    group: fyo.t`Create`,
-    label: fyo.t`Sales Quote`,
-    condition: (doc: Doc) => !doc.notInserted,
-    action: async (doc, router) => {
-      const salesQuoteData = (doc as Lead).createSalesQuote();
-      if (!salesQuoteData.name) {
-        return;
-      }
-      await router.push(`/edit/SalesQuote/${salesQuoteData.name}`);
     },
   };
 }
@@ -362,43 +303,19 @@ export function getTransactionStatusColumn(): ColumnConfig {
   };
 }
 
-export function getLeadStatusColumn(): ColumnConfig {
-  return {
-    label: t`Status`,
-    fieldname: 'status',
-    fieldtype: 'Select',
-    render(doc) {
-      const status = getLeadStatus(doc) as LeadStatus;
-      const color = statusColor[status] ?? 'gray';
-      const label = getStatusTextOfLead(status);
-
-      return {
-        template: `<Badge class="text-xs" color="${color}">${label}</Badge>`,
-      };
-    },
-  };
-}
-
 export const statusColor: Record<
-  DocStatus | InvoiceStatus | LeadStatus,
+  DocStatus | InvoiceStatus,
   string | undefined
 > = {
   '': 'gray',
   Draft: 'gray',
-  Open: 'gray',
-  Replied: 'yellow',
-  Opportunity: 'yellow',
   Unpaid: 'orange',
   Paid: 'green',
   PartlyPaid: 'yellow',
-  Interested: 'yellow',
-  Converted: 'green',
-  Quotation: 'green',
   Saved: 'blue',
   NotSaved: 'gray',
   Submitted: 'green',
   Cancelled: 'red',
-  DonotContact: 'red',
   Return: 'lime',
   ReturnIssued: 'lime',
 };
@@ -428,37 +345,6 @@ export function getStatusText(status: DocStatus | InvoiceStatus): string {
     default:
       return '';
   }
-}
-
-export function getStatusTextOfLead(status: LeadStatus): string {
-  switch (status) {
-    case 'Open':
-      return t`Open`;
-    case 'Replied':
-      return t`Replied`;
-    case 'Opportunity':
-      return t`Opportunity`;
-    case 'Interested':
-      return t`Interested`;
-    case 'Converted':
-      return t`Converted`;
-    case 'Quotation':
-      return t`Quotation`;
-    case 'DonotContact':
-      return t`Do not Contact`;
-    default:
-      return '';
-  }
-}
-
-export function getLeadStatus(
-  doc?: Lead | Doc | RenderData
-): LeadStatus | DocStatus {
-  if (!doc) {
-    return '';
-  }
-
-  return doc.status as LeadStatus;
 }
 
 export function getDocStatus(

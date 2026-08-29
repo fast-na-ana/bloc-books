@@ -101,13 +101,6 @@
       "section": "Features"
     },
     {
-      "fieldname": "enableLead",
-      "label": "Enable Lead",
-      "fieldtype": "Check",
-      "default": false,
-      "section": "Features"
-    },
-    {
       "fieldname": "enablePricingRule",
       "label": "Enable Pricing Rule",
       "fieldtype": "Check",

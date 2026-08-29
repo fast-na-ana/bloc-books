@@ -138,12 +138,6 @@ function getCompleteSidebar(): SidebarConfig {
       route: '/list/SalesInvoice',
       items: [
         {
-          label: t`Sales Quotes`,
-          name: 'sales-quotes',
-          route: '/list/SalesQuote',
-          schemaName: 'SalesQuote',
-        },
-        {
           label: t`Sales Invoices`,
           name: 'sales-invoices',
           route: '/list/SalesInvoice',
@@ -176,13 +170,6 @@ function getCompleteSidebar(): SidebarConfig {
           route: '/list/LoyaltyProgram',
           schemaName: 'LoyaltyProgram',
           hidden: () => !fyo.singles.AccountingSettings?.enableLoyaltyProgram,
-        },
-        {
-          label: t`Lead`,
-          name: 'lead',
-          route: '/list/Lead',
-          schemaName: 'Lead',
-          hidden: () => !fyo.singles.AccountingSettings?.enableLead,
         },
         {
           label: t`Pricing Rule`,

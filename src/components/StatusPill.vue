@@ -32,13 +32,6 @@ export default defineComponent({
       return getStatus(this.doc);
     },
     text() {
-      if (
-        this.doc.schemaName === ModelNameEnum.SalesQuote &&
-        this.doc.isSubmitted
-      ) {
-        this.showStatus = false;
-      }
-
       const hasOutstanding = isPesa(this.doc.outstandingAmount);
 
       if (hasOutstanding && this.status === 'Unpaid') {
