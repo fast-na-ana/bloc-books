@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { showSidebar } from 'src/utils/refs';
+import { pageContentId } from 'src/utils/formNavigation';
 import { toggleSidebar } from 'src/utils/ui';
 </script>
 <template>
@@ -21,12 +22,15 @@ import { toggleSidebar } from 'src/utils/ui';
     </Transition>
 
     <div
+      :id="pageContentId"
+      tabindex="-1"
       class="
         flex flex-1
         overflow-y-hidden
         custom-scroll custom-scroll-thumb1
         bg-white
         dark:bg-gray-875
+        focus:outline-none
       "
     >
       <router-view v-slot="{ Component }">

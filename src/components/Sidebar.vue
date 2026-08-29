@@ -38,70 +38,83 @@
       </div>
 
       <!-- Sidebar Items -->
-      <div v-for="group in groups" :key="group.label">
-        <div
-          class="
-            px-4
-            flex
-            items-center
-            cursor-pointer
-            hover:bg-gray-100
-            dark:hover:bg-gray-875
-            h-10
-          "
-          :class="
-            isGroupActive(group) && !group.items
-              ? 'bg-gray-100 dark:bg-gray-875 border-s-4 border-gray-800 dark:border-gray-100'
-              : ''
-          "
-          @click="routeToSidebarItem(group)"
-        >
-          <Icon
-            class="flex-shrink-0"
-            :name="group.icon"
-            :size="group.iconSize || '18'"
-            :height="group.iconHeight ?? 0"
-            :active="!!isGroupActive(group)"
-            :darkMode="darkMode"
-            :class="isGroupActive(group) && !group.items ? '-ms-1' : ''"
-          />
+      <div
+        ref="nav"
+        class="focus:outline-none"
+        tabindex="0"
+        role="tree"
+        :aria-label="t`Sidebar navigation`"
+        @focus="onNavFocus"
+        @blur="onNavBlur"
+        @keydown="onNavKeydown"
+      >
+        <div v-for="(group, groupIdx) in groups" :key="group.label">
           <div
-            class="ms-2 text-lg text-gray-700"
-            :class="
-              isGroupActive(group) && !group.items
-                ? 'text-gray-900 dark:text-gray-25'
-                : 'dark:text-gray-300'
-            "
-          >
-            {{ group.label }}
-          </div>
-        </div>
-
-        <!-- Expanded Group -->
-        <div v-if="group.items && isGroupActive(group)">
-          <div
-            v-for="item in group.items"
-            :key="item.label"
             class="
-              text-base
-              h-10
-              ps-10
-              cursor-pointer
+              px-4
               flex
               items-center
+              cursor-pointer
               hover:bg-gray-100
               dark:hover:bg-gray-875
+              h-10
             "
-            :class="
-              isItemActive(item)
-                ? 'bg-gray-100 dark:bg-gray-875 text-gray-900 dark:text-gray-100 border-s-4 border-gray-800 dark:border-gray-100'
-                : 'text-gray-700 dark:text-gray-400'
-            "
-            @click="routeToSidebarItem(item)"
+            :class="[
+              isGroupActive(group) && !group.items
+                ? 'bg-gray-100 dark:bg-gray-875 border-s-4 border-gray-800 dark:border-gray-100'
+                : '',
+              isGroupHighlighted(groupIdx) ? highlightClasses : '',
+            ]"
+            @click="routeToSidebarItem(group)"
           >
-            <p :style="isItemActive(item) ? 'margin-left: -4px' : ''">
-              {{ item.label }}
-            </p>
+            <Icon
+              class="flex-shrink-0"
+              :name="group.icon"
+              :size="group.iconSize || '18'"
+              :height="group.iconHeight ?? 0"
+              :active="!!isGroupActive(group)"
+              :darkMode="darkMode"
+              :class="isGroupActive(group) && !group.items ? '-ms-1' : ''"
+            />
+            <div
+              class="ms-2 text-lg text-gray-700"
+              :class="
+                isGroupActive(group) && !group.items
+                  ? 'text-gray-900 dark:text-gray-25'
+                  : 'dark:text-gray-300'
+              "
+            >
+              {{ group.label }}
+            </div>
+          </div>
+
+          <!-- Expanded Group -->
+          <div v-if="group.items && isGroupExpanded(group, groupIdx)">
+            <div
+              v-for="(item, itemIdx) in group.items"
+              :key="item.label"
+              class="
+                text-base
+                h-10
+                ps-10
+                cursor-pointer
+                flex
+                items-center
+                hover:bg-gray-100
+                dark:hover:bg-gray-875
+              "
+              :class="[
+                isItemActive(item)
+                  ? 'bg-gray-100 dark:bg-gray-875 text-gray-900 dark:text-gray-100 border-s-4 border-gray-800 dark:border-gray-100'
+                  : 'text-gray-700 dark:text-gray-400',
+                isItemHighlighted(groupIdx, itemIdx) ? highlightClasses : '',
+              ]"
+              @click="routeToSidebarItem(item)"
+            >
+              <p :style="isItemActive(item) ? 'margin-left: -4px' : ''">
+                {{ item.label }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -237,14 +250,19 @@ import { languageDirectionKey, shortcutsKey } from 'src/utils/injectionKeys';
 import { docsPathRef } from 'src/utils/refs';
 import { getSidebarConfig } from 'src/utils/sidebarConfig';
 import { SidebarConfig, SidebarItem, SidebarRoot } from 'src/utils/types';
+import { focusPageContent } from 'src/utils/formNavigation';
 import { routeTo, toggleSidebar } from 'src/utils/ui';
-import { defineComponent, inject } from 'vue';
+import { defineComponent, inject, nextTick } from 'vue';
 import router from '../router';
 import Icon from './Icon.vue';
 import Modal from './Modal.vue';
 import ShortcutsHelper from './ShortcutsHelper.vue';
 
 const COMPONENT_NAME = 'Sidebar';
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
 
 export default defineComponent({
   components: {
@@ -269,17 +287,40 @@ export default defineComponent({
       viewShortcuts: false,
       activeGroup: null,
       showDevMode: false,
+      hasKeyboardFocus: false,
+      highlightedGroup: 0,
+      highlightedItem: 0,
+      keyboardExpandedGroup: null,
     } as {
       companyName: string;
       groups: SidebarConfig;
       viewShortcuts: boolean;
       activeGroup: null | SidebarRoot;
       showDevMode: boolean;
+      hasKeyboardFocus: boolean;
+      highlightedGroup: number;
+      highlightedItem: number;
+      keyboardExpandedGroup: null | number;
     };
   },
   computed: {
     appVersion() {
       return fyo.store.appVersion;
+    },
+    /**
+     * Deliberately a ring rather than the filled background used for the
+     * active route, so the keyboard position stays legible even when it is
+     * sitting on the item that is already open.
+     */
+    highlightClasses(): string {
+      return 'ring-2 ring-inset ring-blue-500 dark:ring-blue-400';
+    },
+    expandedItems(): SidebarItem[] {
+      if (this.keyboardExpandedGroup === null) {
+        return [];
+      }
+
+      return this.groups[this.keyboardExpandedGroup]?.items ?? [];
     },
   },
   async mounted() {
@@ -354,6 +395,134 @@ export default defineComponent({
     },
     isGroupActive(group: SidebarRoot) {
       return this.activeGroup && group.label === this.activeGroup.label;
+    },
+    /**
+     * A group shows its sub items when it is the one the route is in, or
+     * when the keyboard has expanded it while browsing elsewhere.
+     */
+    isGroupExpanded(group: SidebarRoot, groupIdx: number) {
+      return !!this.isGroupActive(group) || this.keyboardExpandedGroup === groupIdx;
+    },
+    isGroupHighlighted(groupIdx: number) {
+      return (
+        this.hasKeyboardFocus &&
+        this.keyboardExpandedGroup === null &&
+        this.highlightedGroup === groupIdx
+      );
+    },
+    isItemHighlighted(groupIdx: number, itemIdx: number) {
+      return (
+        this.hasKeyboardFocus &&
+        this.keyboardExpandedGroup === groupIdx &&
+        this.highlightedItem === itemIdx
+      );
+    },
+    onNavFocus() {
+      this.hasKeyboardFocus = true;
+
+      /**
+       * Resume from the section the route is already in, so tabbing in lands
+       * somewhere meaningful rather than always at the top.
+       */
+      const activeIdx = this.groups.findIndex((g) => this.isGroupActive(g));
+      if (activeIdx !== -1) {
+        this.highlightedGroup = activeIdx;
+      }
+
+      if (this.highlightedGroup >= this.groups.length) {
+        this.highlightedGroup = 0;
+      }
+    },
+    onNavBlur() {
+      this.hasKeyboardFocus = false;
+      this.keyboardExpandedGroup = null;
+    },
+    onNavKeydown(e: KeyboardEvent) {
+      const handlers: Record<string, () => void | Promise<void>> = {
+        ArrowDown: () => this.moveHighlight(1),
+        ArrowUp: () => this.moveHighlight(-1),
+        Enter: () => this.activateHighlighted(),
+        NumpadEnter: () => this.activateHighlighted(),
+        Escape: () => this.collapseExpandedGroup(),
+      };
+
+      const handler = handlers[e.code];
+      if (!handler) {
+        return;
+      }
+
+      /**
+       * Escape outside an expanded section is left to whatever else is
+       * listening for it (an open Quick Edit, a modal).
+       */
+      if (e.code === 'Escape' && this.keyboardExpandedGroup === null) {
+        return;
+      }
+
+      e.preventDefault();
+
+      /**
+       * Keep these keys away from the global `useKeys` listener so sidebar
+       * navigation does not also fire page level shortcuts.
+       */
+      e.stopPropagation();
+
+      void handler();
+    },
+    /**
+     * Stops at the ends rather than wrapping, matching the AutoComplete
+     * dropdown, which is the only other arrow-navigable list in the app.
+     */
+    moveHighlight(delta: number) {
+      if (this.keyboardExpandedGroup === null) {
+        const last = this.groups.length - 1;
+        this.highlightedGroup = clamp(this.highlightedGroup + delta, 0, last);
+        return;
+      }
+
+      const last = this.expandedItems.length - 1;
+      this.highlightedItem = clamp(this.highlightedItem + delta, 0, last);
+    },
+    async activateHighlighted() {
+      if (this.keyboardExpandedGroup !== null) {
+        const item = this.expandedItems[this.highlightedItem];
+        if (!item) {
+          return;
+        }
+
+        this.routeToSidebarItem(item);
+        await this.leaveSidebar();
+        return;
+      }
+
+      const group = this.groups[this.highlightedGroup];
+      if (!group) {
+        return;
+      }
+
+      if (group.items?.length) {
+        this.keyboardExpandedGroup = this.highlightedGroup;
+        this.highlightedItem = Math.max(
+          group.items.findIndex((i) => this.isItemActive(i)),
+          0
+        );
+        return;
+      }
+
+      this.routeToSidebarItem(group);
+      await this.leaveSidebar();
+    },
+    collapseExpandedGroup() {
+      this.keyboardExpandedGroup = null;
+    },
+    /**
+     * Hand the keyboard over to the page that was just opened so entry can
+     * carry on without reaching for the mouse.
+     */
+    async leaveSidebar() {
+      await nextTick();
+      this.keyboardExpandedGroup = null;
+      focusPageContent();
     },
     routeToSidebarItem(item: SidebarItem | SidebarRoot) {
       routeTo(this.getPath(item));
