@@ -92,16 +92,52 @@ export default defineComponent({
         ],
       },
       {
+        label: t`Sidebar`,
+        description: t`Applicable once the sidebar has keyboard focus, which Tab moves into`,
+        collapsed: false,
+        shortcuts: [
+          {
+            shortcut: [ShortcutKey.up, ShortcutKey.down],
+            description: [
+              t`Move between sections.`,
+              t`Once a section is expanded, move between its entries instead.`,
+            ].join(' '),
+          },
+          {
+            shortcut: [ShortcutKey.enter],
+            description: [
+              t`Expand the highlighted section without leaving the sidebar.`,
+              t`On an entry, open it and move focus into the page.`,
+            ].join(' '),
+          },
+          {
+            shortcut: [ShortcutKey.esc],
+            description: t`Collapse the expanded section, without navigating`,
+          },
+        ],
+      },
+      {
         label: t`Entry`,
         description: t`Applicable when a entry is open in the Form view or Quick Edit view`,
         collapsed: false,
         shortcuts: [
+          {
+            shortcut: [ShortcutKey.enter],
+            description: [
+              t`Move to the next field.`,
+              t`In a field with a suggestion list, the first press opens the list and the second confirms the highlighted suggestion and then moves on.`,
+            ].join(' '),
+          },
           {
             shortcut: [ShortcutKey.pmod, 'S'],
             description: [
               t`Save or Submit an entry.`,
               t`An entry is submitted only if it is submittable and is in the saved state.`,
             ].join(' '),
+          },
+          {
+            shortcut: [ShortcutKey.shift, ShortcutKey.enter],
+            description: t`Save or Submit an entry, the same as ${'Ctrl+S'}`,
           },
           {
             shortcut: [ShortcutKey.pmod, ShortcutKey.delete],
@@ -133,6 +169,21 @@ export default defineComponent({
           {
             shortcut: [ShortcutKey.pmod, 'E'],
             description: t`Open the Export Wizard modal`,
+          },
+        ],
+      },
+      {
+        label: t`Confirmation Dialogs`,
+        description: t`Applicable while a confirmation dialog is open, such as the one shown when saving`,
+        collapsed: false,
+        shortcuts: [
+          {
+            shortcut: [ShortcutKey.enter],
+            description: t`Confirm, the same as clicking Yes`,
+          },
+          {
+            shortcut: [ShortcutKey.esc],
+            description: t`Dismiss, the same as clicking No`,
           },
         ],
       },

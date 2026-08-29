@@ -531,6 +531,8 @@ export enum ShortcutKey {
   alt = 'alt',
   delete = 'delete',
   esc = 'esc',
+  up = 'up',
+  down = 'down',
 }
 
 export function getShortcutKeyMap(
@@ -545,6 +547,8 @@ export function getShortcutKeyMap(
       [ShortcutKey.delete]: 'delete',
       [ShortcutKey.esc]: 'esc',
       [ShortcutKey.enter]: 'return',
+      [ShortcutKey.up]: '↑',
+      [ShortcutKey.down]: '↓',
     };
   }
   return {
@@ -555,6 +559,8 @@ export function getShortcutKeyMap(
     [ShortcutKey.delete]: 'Backspace',
     [ShortcutKey.esc]: 'Esc',
     [ShortcutKey.enter]: 'Enter',
+    [ShortcutKey.up]: '↑',
+    [ShortcutKey.down]: '↓',
   };
 }
 
