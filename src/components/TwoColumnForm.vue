@@ -1,5 +1,11 @@
 <template>
-  <div class="text-sm">
+  <div
+    ref="formBody"
+    data-form-root
+    class="text-sm"
+    @keydown.capture="onFormKeydownCapture"
+    @keydown="onFormKeydown"
+  >
     <template v-for="df in formFields">
       <!-- Table Field Form (Eg: PaymentFor) -->
       <Table
@@ -58,6 +64,12 @@ import FormControl from 'src/components/Controls/FormControl.vue';
 import { fyo } from 'src/initFyo';
 import { getErrorMessage } from 'src/utils';
 import { evaluateHidden } from 'src/utils/doc';
+import {
+  handleEnterAdvance,
+  handleEnterAdvanceInCapture,
+  isSaveChord,
+} from 'src/utils/formNavigation';
+import { commonDocSyncOrSubmit } from 'src/utils/ui';
 import Table from './Controls/Table.vue';
 import { defineComponent } from 'vue';
 import { Field } from 'schemas/types';
@@ -107,6 +119,24 @@ export default defineComponent({
     }
   },
   methods: {
+    /**
+     * Same keyboard-only entry contract as CommonForm: Enter advances,
+     * Shift+Enter saves, split across the capture and bubble phases for the
+     * reasons given there.
+     */
+    onFormKeydownCapture(e: KeyboardEvent) {
+      if (isSaveChord(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        void commonDocSyncOrSubmit(this.doc);
+        return;
+      }
+
+      handleEnterAdvanceInCapture(e, this.$refs.formBody as HTMLElement | null);
+    },
+    onFormKeydown(e: KeyboardEvent) {
+      handleEnterAdvance(e, this.$refs.formBody as HTMLElement | null);
+    },
     getFieldHeight(field: Field) {
       if (['AttachImage', 'Text'].includes(field.fieldtype)) {
         return 'calc((var(--h-row-mid) + 1px) * 2)';

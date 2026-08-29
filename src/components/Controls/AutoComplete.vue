@@ -111,6 +111,7 @@ import { getOptionList } from 'fyo/utils';
 import { FieldTypeEnum } from 'schemas/types';
 import Dropdown from 'src/components/Dropdown.vue';
 import { fuzzyMatch } from 'src/utils';
+import { focusNextControlAfterUpdate } from 'src/utils/formNavigation';
 import { getFormRoute, routeTo } from 'src/utils/ui';
 import Popover from '../Popover.vue';
 import Base from './Base.vue';
@@ -357,6 +358,20 @@ export default {
       ) {
         await selectHighlightedItem();
         this.closeDropdown(e, toggleDropdown);
+
+        /**
+         * Enter has done its job for this control, so fall through to the
+         * form's "Enter moves to the next field" behaviour. Done here rather
+         * than in the form container because the selection is awaited, by
+         * which point the key event has already finished bubbling.
+         *
+         * Selecting a value re-runs the doc's formulas and re-renders the
+         * section, so this waits for the form to settle before moving on,
+         * otherwise focus lands on a control that is about to be replaced.
+         */
+        if (this.$refs.input) {
+          await focusNextControlAfterUpdate(this.$refs.input);
+        }
         return;
       }
 

@@ -112,7 +112,11 @@
       <!-- Section Container -->
       <div
         v-if="hasDoc"
+        ref="formBody"
+        data-form-root
         class="overflow-auto custom-scroll custom-scroll-thumb1"
+        @keydown.capture="onFormKeydownCapture"
+        @keydown="onFormKeydown"
       >
         <CommonFormSection
           v-for="([n, fields], idx) in activeGroup.entries()"
@@ -210,6 +214,12 @@ import FormContainer from 'src/components/FormContainer.vue';
 import FormHeader from 'src/components/FormHeader.vue';
 import StatusPill from 'src/components/StatusPill.vue';
 import { getErrorMessage } from 'src/utils';
+import {
+  handleEnterAdvance,
+  handleEnterAdvanceInCapture,
+  isSaveChord,
+  restoreFocusToForm,
+} from 'src/utils/formNavigation';
 import { shortcutsKey } from 'src/utils/injectionKeys';
 import { docsPathMap } from 'src/utils/misc';
 import { docsPathRef } from 'src/utils/refs';
@@ -217,6 +227,7 @@ import { ActionGroup, DocRef, UIGroupedFields } from 'src/utils/types';
 import {
   commonDocSubmit,
   commonDocSync,
+  commonDocSyncOrSubmit,
   getDocFromNameIfExistsElseNew,
   getFieldsGroupedByTabAndSection,
   getFormRoute,
@@ -470,6 +481,44 @@ export default defineComponent({
   },
   methods: {
     routeTo,
+    /**
+     * Keyboard-only entry: Enter walks down the fields and Shift+Enter saves,
+     * so an invoice can be filled in and committed without leaving the form.
+     *
+     * Split across the two phases because date inputs never let a key bubble
+     * out of them: the save chord is taken in capture so it works from any
+     * field, while Enter-to-advance stays on the bubble path so a control
+     * that wants Enter for itself gets it first.
+     */
+    onFormKeydownCapture(e: KeyboardEvent) {
+      if (isSaveChord(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        void this.syncOrSubmit();
+        return;
+      }
+
+      handleEnterAdvanceInCapture(e, this.$refs.formBody as HTMLElement | null);
+    },
+    onFormKeydown(e: KeyboardEvent) {
+      handleEnterAdvance(e, this.$refs.formBody as HTMLElement | null);
+    },
+    async syncOrSubmit() {
+      if (!this.hasDoc) {
+        return;
+      }
+
+      if (await commonDocSyncOrSubmit(this.doc)) {
+        this.updateGroupedFields();
+      }
+
+      /**
+       * The confirmation dialog took the keyboard and the save re-rendered
+       * the form underneath it, so put focus back into the form once
+       * everything has settled.
+       */
+      await restoreFocusToForm(this.$refs.formBody as HTMLElement | null);
+    },
     async toggleWidth() {
       const value = !this.useFullWidth;
       await this.fyo.singles.Misc?.setAndSync('useFullWidth', value);
@@ -489,6 +538,8 @@ export default defineComponent({
       if (await commonDocSync(this.doc, useDialog)) {
         this.updateGroupedFields();
       }
+
+      await restoreFocusToForm(this.$refs.formBody as HTMLElement | null);
     },
     async submit() {
       if (await commonDocSubmit(this.doc)) {
