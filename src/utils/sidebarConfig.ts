@@ -228,6 +228,12 @@ function getCompleteSidebar(): SidebarConfig {
           schemaName: 'JournalEntry',
         },
         {
+          label: t`Expenses`,
+          name: 'expenses',
+          route: '/list/Expense',
+          schemaName: 'Expense',
+        },
+        {
           label: t`Party`,
           name: 'party',
           route: '/list/Party',

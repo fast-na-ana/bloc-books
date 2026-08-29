@@ -61,6 +61,14 @@
       "section": "Number Series"
     },
     {
+      "fieldname": "expenseNumberSeries",
+      "label": "Expense Number Series",
+      "fieldtype": "Link",
+      "target": "NumberSeries",
+      "create": true,
+      "section": "Number Series"
+    },
+    {
       "fieldname": "paymentNumberSeries",
       "label": "Payment Number Series",
       "fieldtype": "Link",

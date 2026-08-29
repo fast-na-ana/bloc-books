@@ -1,0 +1,70 @@
+{
+  "name": "Expense",
+  "label": "Expense",
+  "naming": "numberSeries",
+  "isSubmittable": true,
+  "keywordFields": ["name", "expenseAccount", "description"],
+  "fields": [
+    {
+      "fieldname": "name",
+      "label": "Entry No",
+      "fieldtype": "Data",
+      "required": true,
+      "readOnly": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "numberSeries",
+      "label": "Number Series",
+      "fieldtype": "Link",
+      "target": "NumberSeries",
+      "create": true,
+      "required": true,
+      "default": "EXP-",
+      "section": "Default"
+    },
+    {
+      "fieldname": "date",
+      "label": "Date",
+      "fieldtype": "Date",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "expenseAccount",
+      "label": "Category",
+      "fieldtype": "Link",
+      "target": "Account",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "paymentAccount",
+      "label": "Paid From",
+      "fieldtype": "Link",
+      "target": "Account",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "amount",
+      "label": "Amount",
+      "fieldtype": "Currency",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "description",
+      "label": "Description",
+      "fieldtype": "Text",
+      "section": "Default"
+    }
+  ],
+  "quickEditFields": [
+    "date",
+    "expenseAccount",
+    "paymentAccount",
+    "amount",
+    "description"
+  ]
+}

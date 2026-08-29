@@ -5,6 +5,7 @@ import { AccountingSettings } from './baseModels/AccountingSettings/AccountingSe
 import { Address } from './baseModels/Address/Address';
 import { Defaults } from './baseModels/Defaults/Defaults';
 import { Item } from './baseModels/Item/Item';
+import { Expense } from './baseModels/Expense/Expense';
 import { JournalEntry } from './baseModels/JournalEntry/JournalEntry';
 import { JournalEntryAccount } from './baseModels/JournalEntryAccount/JournalEntryAccount';
 import { Misc } from './baseModels/Misc';
@@ -62,6 +63,7 @@ export const models = {
   Item,
   ItemGroup,
   ItemEnquiry,
+  Expense,
   JournalEntry,
   JournalEntryAccount,
   Misc,
