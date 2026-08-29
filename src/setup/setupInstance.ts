@@ -202,7 +202,56 @@ async function createAccountRecords(
 
   await checkAndCreateDoc('Account', bankAccountDoc, fyo);
   await createDiscountAccount(fyo);
+  await createDrawingsAccount(fyo);
   await setDefaultAccounts(fyo);
+}
+
+/**
+ * Requirements section 7 asks for drawings to be labelled separately. Not
+ * every chart of accounts ships one, so it is created under Equity if absent.
+ */
+export async function createDrawingsAccount(fyo: Fyo) {
+  const drawingsAccountName = fyo.t`Drawings`;
+  if (await fyo.db.exists(ModelNameEnum.Account, drawingsAccountName)) {
+    return;
+  }
+
+  const equityGroups = (await fyo.db.getAllRaw(ModelNameEnum.Account, {
+    fields: ['name'],
+    filters: { rootType: AccountRootTypeEnum.Equity, isGroup: true },
+    limit: 1,
+  })) as { name: string }[];
+
+  /**
+   * Some charts of accounts ship no equity section at all, so the root group
+   * is created before hanging Drawings off it.
+   */
+  let parentAccount = equityGroups[0]?.name;
+  if (!parentAccount) {
+    parentAccount = fyo.t`Equity`;
+    await checkAndCreateDoc(
+      ModelNameEnum.Account,
+      {
+        name: parentAccount,
+        rootType: AccountRootTypeEnum.Equity,
+        accountType: 'Equity',
+        isGroup: true,
+      },
+      fyo
+    );
+  }
+
+  await checkAndCreateDoc(
+    ModelNameEnum.Account,
+    {
+      name: drawingsAccountName,
+      rootType: AccountRootTypeEnum.Equity,
+      parentAccount,
+      accountType: 'Equity',
+      isGroup: false,
+    },
+    fyo
+  );
 }
 
 export async function createDiscountAccount(fyo: Fyo) {

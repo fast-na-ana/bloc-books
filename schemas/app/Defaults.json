@@ -69,6 +69,14 @@
       "section": "Number Series"
     },
     {
+      "fieldname": "depreciationNumberSeries",
+      "label": "Depreciation Number Series",
+      "fieldtype": "Link",
+      "target": "NumberSeries",
+      "create": true,
+      "section": "Number Series"
+    },
+    {
       "fieldname": "paymentNumberSeries",
       "label": "Payment Number Series",
       "fieldtype": "Link",

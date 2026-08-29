@@ -234,6 +234,12 @@ function getCompleteSidebar(): SidebarConfig {
           schemaName: 'PaymentPromise',
         },
         {
+          label: t`Depreciation`,
+          name: 'depreciation',
+          route: '/list/Depreciation',
+          schemaName: 'Depreciation',
+        },
+        {
           label: t`Expenses`,
           name: 'expenses',
           route: '/list/Expense',

@@ -18,6 +18,7 @@ export class Defaults extends Doc {
   purchaseInvoiceNumberSeries?: string;
   journalEntryNumberSeries?: string;
   expenseNumberSeries?: string;
+  depreciationNumberSeries?: string;
   paymentNumberSeries?: string;
   stockMovementNumberSeries?: string;
   shipmentNumberSeries?: string;
@@ -62,6 +63,9 @@ export class Defaults extends Doc {
     }),
     purchaseInvoiceNumberSeries: () => ({
       referenceType: ModelNameEnum.PurchaseInvoice,
+    }),
+    depreciationNumberSeries: () => ({
+      referenceType: ModelNameEnum.Depreciation,
     }),
     expenseNumberSeries: () => ({
       referenceType: ModelNameEnum.Expense,
@@ -137,6 +141,7 @@ export const numberSeriesDefaultsMap: Record<
   [ModelNameEnum.PurchaseInvoice]: 'purchaseInvoiceNumberSeries',
   [ModelNameEnum.JournalEntry]: 'journalEntryNumberSeries',
   [ModelNameEnum.Expense]: 'expenseNumberSeries',
+  [ModelNameEnum.Depreciation]: 'depreciationNumberSeries',
   [ModelNameEnum.Payment]: 'paymentNumberSeries',
   [ModelNameEnum.StockMovement]: 'stockMovementNumberSeries',
   [ModelNameEnum.Shipment]: 'shipmentNumberSeries',

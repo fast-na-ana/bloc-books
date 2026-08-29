@@ -26,6 +26,7 @@ export enum ModelNameEnum {
   ItemEnquiry = 'ItemEnquiry',
   UOM = 'UOM',
   UOMConversionItem = 'UOMConversionItem',
+  Depreciation = 'Depreciation',
   Expense = 'Expense',
   JournalEntry = 'JournalEntry',
   JournalEntryAccount = 'JournalEntryAccount',

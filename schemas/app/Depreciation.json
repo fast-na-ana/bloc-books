@@ -1,0 +1,94 @@
+{
+  "name": "Depreciation",
+  "label": "Depreciation",
+  "naming": "numberSeries",
+  "isSubmittable": true,
+  "keywordFields": ["name", "assetAccount"],
+  "fields": [
+    {
+      "fieldname": "name",
+      "label": "Entry No",
+      "fieldtype": "Data",
+      "required": true,
+      "readOnly": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "numberSeries",
+      "label": "Number Series",
+      "fieldtype": "Link",
+      "target": "NumberSeries",
+      "create": true,
+      "required": true,
+      "default": "DEP-",
+      "section": "Default"
+    },
+    {
+      "fieldname": "date",
+      "label": "Date",
+      "fieldtype": "Date",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "assetAccount",
+      "label": "Fixed Asset",
+      "fieldtype": "Link",
+      "target": "Account",
+      "required": true,
+      "section": "Asset"
+    },
+    {
+      "fieldname": "cost",
+      "label": "Cost",
+      "fieldtype": "Currency",
+      "required": true,
+      "section": "Asset"
+    },
+    {
+      "fieldname": "salvageValue",
+      "label": "Salvage Value",
+      "fieldtype": "Currency",
+      "default": 0,
+      "section": "Asset"
+    },
+    {
+      "fieldname": "usefulLifeYears",
+      "label": "Useful Life (Years)",
+      "fieldtype": "Int",
+      "required": true,
+      "section": "Asset"
+    },
+    {
+      "fieldname": "amount",
+      "label": "Depreciation for this Period",
+      "fieldtype": "Currency",
+      "readOnly": true,
+      "section": "Asset"
+    },
+    {
+      "fieldname": "depreciationAccount",
+      "label": "Depreciation Account",
+      "fieldtype": "Link",
+      "target": "Account",
+      "required": true,
+      "section": "Accounts"
+    },
+    {
+      "fieldname": "accumulatedAccount",
+      "label": "Accumulated Depreciation Account",
+      "fieldtype": "Link",
+      "target": "Account",
+      "required": true,
+      "section": "Accounts"
+    }
+  ],
+  "quickEditFields": [
+    "date",
+    "assetAccount",
+    "cost",
+    "salvageValue",
+    "usefulLifeYears",
+    "amount"
+  ]
+}

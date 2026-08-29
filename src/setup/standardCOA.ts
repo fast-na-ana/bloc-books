@@ -160,6 +160,15 @@ export function getStandardCOA(): COATree {
       [t`Capital Stock`]: {
         accountType: 'Equity',
       },
+      /**
+       * Requirements section 7 asks for drawings to be labelled separately
+       * from assets and liabilities. It sits under Equity, where owner
+       * withdrawals belong, and so appears on its own line in the balance
+       * sheet's equity section.
+       */
+      [t`Drawings`]: {
+        accountType: 'Equity',
+      },
       [t`Dividends Paid`]: {
         accountType: 'Equity',
       },
