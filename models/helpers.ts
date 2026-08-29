@@ -310,6 +310,7 @@ export const statusColor: Record<
   '': 'gray',
   Draft: 'gray',
   Unpaid: 'orange',
+  Overdue: 'red',
   Paid: 'green',
   PartlyPaid: 'yellow',
   Saved: 'blue',
@@ -336,6 +337,8 @@ export function getStatusText(status: DocStatus | InvoiceStatus): string {
       return t`Paid`;
     case 'Unpaid':
       return t`Unpaid`;
+    case 'Overdue':
+      return t`Overdue`;
     case 'PartlyPaid':
       return t`Partly Paid`;
     case 'Return':
@@ -403,6 +406,29 @@ function getSubmittableDocStatus(doc: RenderData | Doc) {
   return 'Saved';
 }
 
+/**
+ * An invoice is overdue once its due date has passed and money is still owed.
+ * Compared by calendar day so an invoice due today is not yet overdue.
+ */
+export function isInvoiceOverdue(doc: RenderData | Doc): boolean {
+  const dueDate = doc.dueDate as Date | undefined;
+  if (!dueDate) {
+    return false;
+  }
+
+  const outstanding = doc.outstandingAmount as Money | undefined;
+  if (!outstanding?.isPositive || !outstanding.isPositive()) {
+    return false;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(dueDate);
+  due.setHours(0, 0, 0, 0);
+
+  return due.valueOf() < today.valueOf();
+}
+
 export function getInvoiceStatus(doc: RenderData | Doc): InvoiceStatus {
   if (doc.submitted && !doc.cancelled && doc.returnAgainst) {
     return 'Return';
@@ -418,6 +444,10 @@ export function getInvoiceStatus(doc: RenderData | Doc): InvoiceStatus {
     (doc.outstandingAmount as Money).isZero()
   ) {
     return 'Paid';
+  }
+
+  if (doc.submitted && !doc.cancelled && isInvoiceOverdue(doc)) {
+    return 'Overdue';
   }
 
   if (

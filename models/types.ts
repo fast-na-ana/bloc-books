@@ -2,6 +2,7 @@ export type InvoiceStatus =
   | 'Draft'
   | 'Saved'
   | 'Unpaid'
+  | 'Overdue'
   | 'Cancelled'
   | 'Paid'
   | 'Return'

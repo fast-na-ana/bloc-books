@@ -9,6 +9,7 @@ import { isPesa } from 'fyo/utils';
 import { Invoice } from 'models/baseModels/Invoice/Invoice';
 import { Party } from 'models/baseModels/Party/Party';
 import { LoyaltyProgram } from 'models/baseModels/LoyaltyProgram/LoyaltyProgram';
+import { isInvoiceOverdue } from 'models/helpers';
 import { ModelNameEnum } from 'models/types';
 import { Money } from 'pesa';
 import { getBgTextColorClass } from 'src/utils/colors';
@@ -70,6 +71,7 @@ export default defineComponent({
         Return: this.t`Return`,
         ReturnIssued: this.t`Return Issued`,
         Unpaid: this.t`Unpaid`,
+        Overdue: this.t`Overdue`,
         PartlyPaid: this.t`Partly Paid`,
         Expired: this.t`Expired`,
         Active: this.t`Active`,
@@ -95,6 +97,7 @@ const statusColorMap: Record<Status, UIColors> = {
   Return: 'gray',
   ReturnIssued: 'gray',
   Unpaid: 'red',
+  Overdue: 'red',
   PartlyPaid: 'yellow',
   Expired: 'red',
   Active: 'green',
@@ -167,6 +170,15 @@ function getSubmittableStatus(doc: Doc) {
     doc.outstandingAmount?.isZero() === true
   ) {
     return 'Paid';
+  }
+
+  if (
+    doc.isSubmitted &&
+    isInvoice &&
+    !doc.isCancelled &&
+    isInvoiceOverdue(doc)
+  ) {
+    return 'Overdue';
   }
 
   if (

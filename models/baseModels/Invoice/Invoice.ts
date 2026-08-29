@@ -85,6 +85,7 @@ export abstract class Invoice extends Transactional {
   items?: InvoiceItem[];
   coupons?: AppliedCouponCodes[];
   party?: string;
+  dueDate?: Date;
   account?: string;
   currency?: string;
   priceList?: string;
@@ -1107,6 +1108,14 @@ export abstract class Invoice extends Transactional {
   }
 
   formulas: FormulaMap = {
+    dueDate: {
+      /**
+       * Defaults to the invoice date. Section 8 needs a due date to decide
+       * what is overdue and to measure how long a customer takes to pay.
+       */
+      formula: () => this.dueDate ?? this.date,
+      dependsOn: ['date'],
+    },
     account: {
       formula: async () => {
         return (await this.fyo.getValue(
