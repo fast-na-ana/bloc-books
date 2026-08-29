@@ -1,3 +1,5 @@
+import { t } from 'fyo';
+import { fyo } from 'src/initFyo';
 import ChartOfAccounts from 'src/pages/ChartOfAccounts.vue';
 import CommonForm from 'src/pages/CommonForm/CommonForm.vue';
 import Dashboard from 'src/pages/Dashboard/Dashboard.vue';
@@ -14,6 +16,7 @@ import CustomizeForm from 'src/pages/CustomizeForm/CustomizeForm.vue';
 import POS from 'src/pages/POS/POS.vue';
 import type { HistoryState } from 'vue-router';
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { isAdminOnlyReport, requireAdminPassword } from './utils/adminGuard';
 import { historyState } from './utils/refs';
 
 const routes: RouteRecordRaw[] = [
@@ -140,6 +143,43 @@ const routes: RouteRecordRaw[] = [
 ];
 
 const router = createRouter({ routes, history: createWebHistory() });
+
+/**
+ * Admin gate for the reports the requirements place under the Admin/Manager
+ * role. Both `/report/:reportClassName` and `/report-print/:reportName` render
+ * the same data, so both are guarded here rather than inside a single page.
+ */
+router.beforeEach(async (to, from) => {
+  const reportName = to.params.reportClassName ?? to.params.reportName;
+  if (!isAdminOnlyReport(reportName)) {
+    return true;
+  }
+
+  /**
+   * Nothing to gate (or store a password against) until a company is open.
+   */
+  if (!fyo.singles.AccountingSettings) {
+    return true;
+  }
+
+  const isAllowed = await requireAdminPassword({
+    detail: t`This report is restricted. Enter the admin password to view it.`,
+  });
+
+  if (isAllowed) {
+    return true;
+  }
+
+  /**
+   * On the very first navigation there is nothing to stay on, so send the
+   * user to the dashboard rather than leaving a blank screen.
+   */
+  if (!from.matched.length) {
+    return '/';
+  }
+
+  return false;
+});
 
 router.afterEach(({ fullPath }) => {
   const state = history.state as HistoryState;

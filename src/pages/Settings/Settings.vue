@@ -39,6 +39,32 @@
           :errors="errors"
           @value-change="onValueChange"
         />
+
+        <!--
+          The admin password is not a plain settings field: it is stored as a
+          digest and changing it requires the current one, so it gets its own
+          control rather than being rendered from the schema.
+        -->
+        <div
+          v-if="activeTab === 'AccountingSettings'"
+          class="p-4 border-t dark:border-gray-800"
+        >
+          <div class="text-gray-600 dark:text-gray-500 text-base mb-4">
+            {{ t`Admin Password` }}
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <p class="text-base text-gray-900 dark:text-gray-300">
+              {{
+                isAdminPasswordSet
+                  ? t`Required for admin-only reports and credit limit changes.`
+                  : t`No admin password is set for this company.`
+              }}
+            </p>
+            <Button class="flex-shrink-0" @click="changeAdminPassword">
+              {{ isAdminPasswordSet ? t`Change Password` : t`Set Password` }}
+            </Button>
+          </div>
+        </div>
       </div>
 
       <!-- Tab Bar -->
@@ -89,6 +115,8 @@ import Button from 'src/components/Button.vue';
 import FormContainer from 'src/components/FormContainer.vue';
 import FormHeader from 'src/components/FormHeader.vue';
 import { handleErrorWithDialog } from 'src/errorHandling';
+import { promptSetAdminPassword } from 'src/utils/adminGuard';
+import { isAdminPasswordSet } from 'src/utils/adminPassword';
 import { getErrorMessage } from 'src/utils';
 import { evaluateHidden } from 'src/utils/doc';
 import { shortcutsKey } from 'src/utils/injectionKeys';
@@ -116,13 +144,20 @@ export default defineComponent({
       errors: {},
       activeTab: ModelNameEnum.AccountingSettings,
       groupedFields: null,
+      adminPasswordSetCount: 0,
     } as {
       errors: Record<string, string>;
       activeTab: string;
       groupedFields: null | UIGroupedFields;
+      adminPasswordSetCount: number;
     };
   },
   computed: {
+    isAdminPasswordSet(): boolean {
+      // Referenced so the label re-evaluates once a password is set.
+      this.adminPasswordSetCount;
+      return isAdminPasswordSet();
+    },
     canSave() {
       return [
         ModelNameEnum.AccountingSettings,
@@ -233,6 +268,12 @@ export default defineComponent({
     await this.reset();
   },
   methods: {
+    async changeAdminPassword(): Promise<void> {
+      const didSet = await promptSetAdminPassword();
+      if (didSet) {
+        this.adminPasswordSetCount += 1;
+      }
+    },
     async reset() {
       const resetableDocs = this.schemas
         .map(({ name }) => this.fyo.singles[name])

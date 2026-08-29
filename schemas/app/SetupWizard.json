@@ -82,6 +82,22 @@
       "required": true
     },
     {
+      "fieldname": "adminPassword",
+      "label": "Admin Password",
+      "fieldtype": "Secret",
+      "placeholder": "Admin Password",
+      "section": "Admin Password",
+      "required": true
+    },
+    {
+      "fieldname": "adminPasswordConfirm",
+      "label": "Confirm Admin Password",
+      "fieldtype": "Secret",
+      "placeholder": "Re-enter Admin Password",
+      "section": "Admin Password",
+      "required": true
+    },
+    {
       "fieldname": "completed",
       "label": "Completed",
       "fieldtype": "Check",

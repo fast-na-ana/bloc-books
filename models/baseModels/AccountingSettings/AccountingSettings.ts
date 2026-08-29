@@ -29,6 +29,9 @@ export class AccountingSettings extends Doc {
   enablePartialPayment?: boolean;
   enableitemGroup?: boolean;
 
+  /** PBKDF2 digest of the admin password. Never holds plaintext. */
+  adminPasswordHash?: string;
+
   static filters: FiltersMap = {
     writeOffAccount: () => ({
       isGroup: false,

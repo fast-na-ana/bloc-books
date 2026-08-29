@@ -1,7 +1,10 @@
 import { t } from 'fyo';
+import { DocValue } from 'fyo/core/types';
 import { Doc } from 'fyo/model/doc';
 import { FormulaMap, ListsMap, ValidationMap } from 'fyo/model/types';
 import { validateEmail } from 'fyo/model/validationFunction';
+import { MIN_ADMIN_PASSWORD_LENGTH } from 'fyo/utils/consts';
+import { ValidationError } from 'fyo/utils/errors';
 import { DateTime } from 'luxon';
 import { getCountryInfo, getFiscalYear } from 'utils/misc';
 
@@ -58,6 +61,13 @@ export function getCOAList() {
 export class SetupWizard extends Doc {
   fiscalYearEnd?: Date;
   fiscalYearStart?: Date;
+
+  /**
+   * Collected here only to seed `AccountingSettings.adminPasswordHash` during
+   * setup. The SetupWizard doc is never synced, so these never reach the disk.
+   */
+  adminPassword?: string;
+  adminPasswordConfirm?: string;
 
   formulas: FormulaMap = {
     fiscalYearStart: {
@@ -156,6 +166,20 @@ export class SetupWizard extends Doc {
 
   validations: ValidationMap = {
     email: validateEmail,
+    adminPassword: (value: DocValue) => {
+      const password = typeof value === 'string' ? value : '';
+      if (password.length < MIN_ADMIN_PASSWORD_LENGTH) {
+        throw new ValidationError(
+          t`Admin password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters.`
+        );
+      }
+    },
+    adminPasswordConfirm: (value: DocValue) => {
+      const confirmation = typeof value === 'string' ? value : '';
+      if (confirmation !== (this.adminPassword ?? '')) {
+        throw new ValidationError(t`Admin passwords do not match.`);
+      }
+    },
   };
 
   static lists: ListsMap = {

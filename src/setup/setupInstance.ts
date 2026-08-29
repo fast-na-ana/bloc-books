@@ -21,6 +21,7 @@ import {
   initializeInstance,
   setCurrencySymbols,
 } from 'src/utils/initialization';
+import { hashPassword } from 'src/utils/passwordHash';
 import { getRandomString } from 'utils';
 import { getDefaultLocations, getDefaultUOMs } from 'utils/defaults';
 import { getCountryCodeFromCountry, getCountryInfo } from 'utils/misc';
@@ -89,12 +90,21 @@ async function updateAccountingSettings(
     bankName,
     fiscalYearStart,
     fiscalYearEnd,
+    adminPassword,
   }: SetupWizardOptions,
   fyo: Fyo
 ) {
   const accountingSettings = (await fyo.doc.getDoc(
     'AccountingSettings'
   )) as AccountingSettings;
+
+  /**
+   * Only the digest is stored, never the password itself.
+   */
+  const adminPasswordHash = adminPassword
+    ? await hashPassword(adminPassword)
+    : '';
+
   await accountingSettings.setAndSync({
     companyName,
     country,
@@ -103,6 +113,7 @@ async function updateAccountingSettings(
     bankName,
     fiscalYearStart,
     fiscalYearEnd,
+    adminPasswordHash,
   });
   return accountingSettings;
 }

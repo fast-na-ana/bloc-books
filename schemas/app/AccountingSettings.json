@@ -183,6 +183,12 @@
       "fieldtype": "Check",
       "default": false,
       "hidden": true
+    },
+    {
+      "fieldname": "adminPasswordHash",
+      "label": "Admin Password Hash",
+      "fieldtype": "Data",
+      "hidden": true
     }
   ],
   "quickEditFields": [

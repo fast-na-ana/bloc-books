@@ -131,3 +131,11 @@ export type GetStartedConfigItem = {
     action?: () => void;
   }[];
 };
+
+/**
+ * Which fields the admin password modal collects:
+ * - `verify`: confirm the existing password to authorize one action
+ * - `create`: set a first password (no current one exists)
+ * - `change`: confirm the current password, then set a new one
+ */
+export type AdminPasswordMode = 'verify' | 'create' | 'change';
