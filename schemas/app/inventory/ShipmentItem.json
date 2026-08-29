@@ -9,7 +9,7 @@
       "fieldtype": "Link",
       "target": "Location",
       "required": true,
-      "create": true
+      "hidden": true
     }
   ]
 }

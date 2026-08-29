@@ -16,15 +16,13 @@
       "fieldname": "fromLocation",
       "label": "From",
       "fieldtype": "Link",
-      "target": "Location",
-      "create": true
+      "target": "Location"
     },
     {
       "fieldname": "toLocation",
       "label": "To",
       "fieldtype": "Link",
-      "target": "Location",
-      "create": true
+      "target": "Location"
     },
     {
       "fieldname": "transferUnit",
@@ -89,13 +87,20 @@
       "readOnly": true
     }
   ],
-  "tableFields": ["item", "fromLocation", "toLocation", "quantity", "rate"],
-  "keywordFields": ["item"],
+  "tableFields": [
+    "item",
+    "fromLocation",
+    "toLocation",
+    "quantity",
+    "rate"
+  ],
+  "keywordFields": [
+    "item"
+  ],
   "quickEditFields": [
     "item",
     "fromLocation",
     "toLocation",
-
     "transferQuantity",
     "transferUnit",
     "batch",
@@ -103,7 +108,6 @@
     "quantity",
     "unit",
     "unitConversionFactor",
-
     "rate",
     "amount"
   ]
