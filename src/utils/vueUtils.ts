@@ -12,11 +12,9 @@ import { Shortcuts } from './shortcuts';
 import { DocRef } from './types';
 import {
   commonDocCancel,
-  commonDocSubmit,
-  commonDocSync,
+  commonDocSyncOrSubmit,
   commongDocDelete,
   showCannotCancelOrDeleteToast,
-  showCannotSaveOrSubmitToast,
 } from './ui';
 
 export function useKeys() {
@@ -126,15 +124,7 @@ export function useDocShortcuts(
       return;
     }
 
-    if (doc.canSave) {
-      return await commonDocSync(doc, true);
-    }
-
-    if (doc.canSubmit) {
-      return await commonDocSubmit(doc);
-    }
-
-    showCannotSaveOrSubmitToast(doc);
+    return await commonDocSyncOrSubmit(doc);
   };
 
   const cancelOrDeleteCallback = async () => {

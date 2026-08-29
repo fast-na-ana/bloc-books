@@ -630,6 +630,24 @@ async function syncWithoutDialog(doc: Doc): Promise<boolean> {
   return true;
 }
 
+/**
+ * The save action behind every "save this entry" affordance: the Save
+ * button, Ctrl/Cmd+S and Shift+Enter. Kept in one place so the keyboard
+ * paths cannot drift from the button.
+ */
+export async function commonDocSyncOrSubmit(doc: Doc): Promise<boolean> {
+  if (doc.canSave) {
+    return await commonDocSync(doc, true);
+  }
+
+  if (doc.canSubmit) {
+    return await commonDocSubmit(doc);
+  }
+
+  showCannotSaveOrSubmitToast(doc);
+  return false;
+}
+
 export async function commonDocSubmit(doc: Doc): Promise<boolean> {
   let success = true;
   if (
