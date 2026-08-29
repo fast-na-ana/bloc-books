@@ -18,6 +18,7 @@ export enum IPC_MESSAGES {
 export enum IPC_ACTIONS {
   GET_OPEN_FILEPATH = 'open-dialog',
   GET_SAVE_FILEPATH = 'save-dialog',
+  COPY_FILE = 'copy-file',
   GET_DIALOG_RESPONSE = 'show-message-box',
   GET_ENV = 'get-env',
   SAVE_HTML_AS_PDF = 'save-html-as-pdf',

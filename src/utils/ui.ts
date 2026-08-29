@@ -83,6 +83,20 @@ export async function routeTo(route: RouteLocationRaw) {
 }
 
 export async function deleteDocWithPrompt(doc: Doc) {
+  /**
+   * Section 2.2 lists deleting entries among the actions restricted to the
+   * Admin/Manager role, so it is gated the same way the restricted reports
+   * and credit limit changes are.
+   */
+  const { requireAdminPassword } = await import('src/utils/adminGuard');
+  const isAllowed = await requireAdminPassword({
+    detail: t`Deleting entries requires the admin password.`,
+  });
+
+  if (!isAllowed) {
+    return false;
+  }
+
   const schemaLabel = fyo.schemaMap[doc.schemaName]!.label;
   let detail = t`This action is permanent.`;
   if (doc.isTransactional && doc.isSubmitted) {

@@ -170,6 +170,22 @@
           gap-1
           items-center
         "
+        @click="backupDatabase"
+      >
+        <feather-icon name="download" class="h-4 w-4 flex-shrink-0" />
+        <p>{{ t`Backup` }}</p>
+      </button>
+
+      <button
+        class="
+          flex
+          text-sm text-gray-600
+          dark:text-gray-500
+          hover:text-gray-800
+          dark:hover:text-gray-400
+          gap-1
+          items-center
+        "
         @click="() => reportIssue()"
       >
         <feather-icon name="flag" class="h-4 w-4 flex-shrink-0" />
@@ -215,6 +231,7 @@
 </template>
 <script lang="ts">
 import { reportIssue } from 'src/errorHandling';
+import { backupDatabase } from 'src/utils/backup';
 import { fyo } from 'src/initFyo';
 import { languageDirectionKey, shortcutsKey } from 'src/utils/injectionKeys';
 import { docsPathRef } from 'src/utils/refs';
@@ -288,6 +305,7 @@ export default defineComponent({
     this.shortcuts?.delete(COMPONENT_NAME);
   },
   methods: {
+    backupDatabase,
     routeTo,
     reportIssue,
     toggleSidebar,

@@ -89,6 +89,19 @@ export default function registerIpcMainActionListeners(main: Main) {
     }
   );
 
+  /**
+   * Used for manual database backup and restore (checklist A8): a plain file
+   * copy, since the company is a single SQLite file.
+   */
+  ipcMain.handle(
+    IPC_ACTIONS.COPY_FILE,
+    async (_, source: string, destination: string) => {
+      return getErrorHandledReponse(
+        async () => await fs.copyFile(source, destination)
+      );
+    }
+  );
+
   ipcMain.handle(
     IPC_ACTIONS.GET_SAVE_FILEPATH,
     async (_, options: SaveDialogOptions) => {

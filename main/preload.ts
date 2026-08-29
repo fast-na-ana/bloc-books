@@ -84,6 +84,14 @@ const ipc = {
     )) as SelectFileReturn;
   },
 
+  async copyFile(source: string, destination: string) {
+    return (await ipcRenderer.invoke(
+      IPC_ACTIONS.COPY_FILE,
+      source,
+      destination
+    )) as { error?: string };
+  },
+
   async getSaveFilePath(options: SaveDialogOptions) {
     return (await ipcRenderer.invoke(
       IPC_ACTIONS.GET_SAVE_FILEPATH,
