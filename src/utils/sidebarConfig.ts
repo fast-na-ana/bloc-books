@@ -106,6 +106,21 @@ function getReportSidebar() {
         route: '/report/BalanceSheet',
       },
       {
+        label: t`Invoice-wise Profit`,
+        name: 'invoice-wise-profit',
+        route: '/report/InvoiceWiseProfit',
+      },
+      {
+        label: t`Sales, Purchase & Profit`,
+        name: 'sales-purchase-summary',
+        route: '/report/SalesPurchaseSummary',
+      },
+      {
+        label: t`Item-wise Sales`,
+        name: 'item-wise-sales',
+        route: '/report/ItemWiseSales',
+      },
+      {
         label: t`Trial Balance`,
         name: 'trial-balance',
         route: '/report/TrialBalance',

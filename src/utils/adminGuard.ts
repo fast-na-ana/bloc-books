@@ -20,6 +20,8 @@ import type { AdminPasswordMode } from './types';
 export const adminOnlyReports: ReadonlySet<string> = new Set([
   'ProfitAndLoss',
   'BalanceSheet',
+  'InvoiceWiseProfit',
+  'SalesPurchaseSummary',
 ]);
 
 export function isAdminOnlyReport(reportClassName: unknown): boolean {
