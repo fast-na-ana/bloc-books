@@ -90,6 +90,29 @@ export class BespokeQueries {
       .groupBy(dateAsMonthYear)) as Cashflow;
   }
 
+  /**
+   * Cash in hand: the running balance of every non-group Cash account, which
+   * moves with each cash sale, purchase, payment and expense (section 5).
+   * Bank accounts are excluded; this is literal cash.
+   */
+  static async getCashInHand(db: DatabaseCore): Promise<number> {
+    const cashAccounts = db.knex!('Account')
+      .select('name')
+      .where('accountType', 'Cash')
+      .andWhere('isGroup', false);
+
+    const result = (await db.knex!('AccountingLedgerEntry')
+      .where('reverted', false)
+      .whereIn('account', cashAccounts)
+      .sum({ debit: 'debit', credit: 'credit' })) as {
+      debit: number | null;
+      credit: number | null;
+    }[];
+
+    const { debit, credit } = result[0] ?? { debit: 0, credit: 0 };
+    return (debit ?? 0) - (credit ?? 0);
+  }
+
   static async getIncomeAndExpenses(
     db: DatabaseCore,
     fromDate: string,

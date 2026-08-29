@@ -28,6 +28,8 @@
       style="height: calc(100vh - var(--h-row-largest) - 1px)"
     >
       <div style="min-width: var(--w-desk-fixed)" class="overflow-auto">
+        <CashInHand class="p-4" />
+        <hr class="dark:border-gray-800" />
         <Cashflow
           class="p-4"
           :common-period="period"
@@ -74,6 +76,7 @@
 <script>
 import PageHeader from 'src/components/PageHeader.vue';
 import UnpaidInvoices from './UnpaidInvoices.vue';
+import CashInHand from './CashInHand.vue';
 import Cashflow from './Cashflow.vue';
 import Expenses from './Expenses.vue';
 import PeriodSelector from './PeriodSelector.vue';
@@ -84,6 +87,7 @@ export default {
   name: 'Dashboard',
   components: {
     PageHeader,
+    CashInHand,
     Cashflow,
     ProfitAndLoss,
     Expenses,

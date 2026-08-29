@@ -296,6 +296,10 @@ export class DatabaseHandler extends DatabaseBase {
     )) as Cashflow;
   }
 
+  async getCashInHand(): Promise<number> {
+    return (await this.#demux.callBespoke('getCashInHand')) as number;
+  }
+
   async getIncomeAndExpenses(
     fromDate: string,
     toDate: string
