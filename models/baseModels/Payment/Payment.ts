@@ -461,7 +461,7 @@ export class Payment extends Transactional {
       }
 
       const referenceDoc = (await this.fyo.doc.getDoc(
-        row.referenceType as string,
+        row.referenceType,
         row.referenceName as string
       )) as Invoice;
 
