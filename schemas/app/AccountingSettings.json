@@ -157,6 +157,13 @@
       "section": "Fiscal Year"
     },
     {
+      "fieldname": "latePayerDays",
+      "label": "Late Payer After (Days)",
+      "fieldtype": "Int",
+      "default": 30,
+      "section": "Default"
+    },
+    {
       "fieldname": "setupComplete",
       "label": "Setup Complete",
       "fieldtype": "Check",

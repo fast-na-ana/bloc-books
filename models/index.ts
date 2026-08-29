@@ -16,6 +16,7 @@ import { CollectionRulesItems } from './baseModels/CollectionRulesItems/Collecti
 import { AppliedCouponCodes } from './baseModels/AppliedCouponCodes/AppliedCouponCodes';
 import { CouponCode } from './baseModels/CouponCode/CouponCode';
 import { Payment } from './baseModels/Payment/Payment';
+import { PaymentPromise } from './baseModels/PaymentPromise/PaymentPromise';
 import { PaymentMethod } from './baseModels/PaymentMethod/PaymentMethod';
 import { PaymentFor } from './baseModels/PaymentFor/PaymentFor';
 import { PriceList } from './baseModels/PriceList/PriceList';
@@ -73,6 +74,7 @@ export const models = {
   CollectionRulesItems,
   CouponCode,
   Payment,
+  PaymentPromise,
   PaymentMethod,
   PaymentFor,
   PrintSettings,

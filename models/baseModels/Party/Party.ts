@@ -76,12 +76,66 @@ function getOutstandingAmountColumn(fyo: Fyo): ColumnConfig {
   };
 }
 
+/**
+ * Section 8: a customer counts as a late payer once their average payback
+ * period passes the threshold in Accounting Settings. Setting the threshold
+ * to zero turns the flag off.
+ */
+export function isLatePayer(
+  row: Record<string, unknown>,
+  latePayerDays: number
+): boolean {
+  if (!latePayerDays || latePayerDays <= 0) {
+    return false;
+  }
+
+  const paybackDays = row.paybackDays;
+  if (typeof paybackDays !== 'number') {
+    return false;
+  }
+
+  return paybackDays > latePayerDays;
+}
+
+/**
+ * Payback period, shown in red for late payers.
+ */
+function getPaybackDaysColumn(fyo: Fyo): ColumnConfig {
+  return {
+    label: t`Payback Days`,
+    fieldname: 'paybackDays',
+    fieldtype: 'Int',
+    render(row: RenderData) {
+      const values = row as unknown as Record<string, unknown>;
+      const days = Number(row.paybackDays ?? 0);
+      const threshold = Number(
+        fyo.singles.AccountingSettings?.latePayerDays ?? 0
+      );
+
+      if (!isLatePayer(values, threshold)) {
+        return { template: `<span>${days}</span>` };
+      }
+
+      const title = escapeHtml(
+        t`Late payer: takes longer than ${String(threshold)} days on average`
+      );
+
+      return {
+        template:
+          `<span class="text-red-600 dark:text-red-400 font-semibold" ` +
+          `title="${title}">${days}</span>`,
+      };
+    },
+  };
+}
+
 export class Party extends Doc {
   role?: PartyRole;
   party?: string;
   defaultAccount?: string;
   loyaltyPoints?: number;
   creditLimit?: Money;
+  paybackDays?: number;
   outstandingAmount?: Money;
   async updateOutstandingAmount() {
     /**
@@ -114,6 +168,87 @@ export class Party extends Doc {
     }
 
     await this.setAndSync({ outstandingAmount });
+
+    if (role === 'Customer' || role === 'Both') {
+      await this.updatePaybackDays();
+    }
+  }
+
+  /**
+   * Average days this customer takes to clear a sales invoice (section 8).
+   * An unpaid invoice counts as days elapsed so far, so a customer sitting on
+   * an old unpaid bill shows a rising number rather than none at all.
+   */
+  async updatePaybackDays() {
+    const invoices = (await this.fyo.db.getAllRaw(ModelNameEnum.SalesInvoice, {
+      fields: ['name', 'date', 'outstandingAmount'],
+      filters: {
+        party: this.name as string,
+        submitted: true,
+        cancelled: false,
+      },
+    })) as { name: string; date: string; outstandingAmount: string }[];
+
+    if (!invoices.length) {
+      await this.setAndSync({ paybackDays: 0 });
+      return;
+    }
+
+    const settledOn = await this.#getSettlementDates(
+      invoices.map(({ name }) => name)
+    );
+
+    const now = Date.now();
+    const days = invoices.map(({ name, date, outstandingAmount }) => {
+      const raised = new Date(date).valueOf();
+      const isSettled = this.fyo.pesa(outstandingAmount).isZero();
+      const cleared = isSettled ? settledOn[name] ?? now : now;
+      return Math.max(0, Math.round((cleared - raised) / 86400000));
+    });
+
+    const average = days.reduce((a, b) => a + b, 0) / days.length;
+    await this.setAndSync({ paybackDays: Math.round(average) });
+  }
+
+  /**
+   * Latest payment date against each of the given invoices.
+   */
+  async #getSettlementDates(
+    invoiceNames: string[]
+  ): Promise<Record<string, number>> {
+    const links = (await this.fyo.db.getAllRaw(ModelNameEnum.PaymentFor, {
+      fields: ['referenceName', 'parent'],
+      filters: { referenceName: ['in', invoiceNames] },
+    })) as { referenceName: string; parent: string }[];
+
+    if (!links.length) {
+      return {};
+    }
+
+    const payments = (await this.fyo.db.getAllRaw(ModelNameEnum.Payment, {
+      fields: ['name', 'date'],
+      filters: {
+        name: ['in', links.map(({ parent }) => parent)],
+        cancelled: false,
+      },
+    })) as { name: string; date: string }[];
+
+    const paidOn: Record<string, number> = {};
+    for (const { name, date } of payments) {
+      paidOn[name] = new Date(date).valueOf();
+    }
+
+    const settledOn: Record<string, number> = {};
+    for (const { referenceName, parent } of links) {
+      const when = paidOn[parent];
+      if (when === undefined) {
+        continue;
+      }
+
+      settledOn[referenceName] = Math.max(settledOn[referenceName] ?? 0, when);
+    }
+
+    return settledOn;
   }
 
   async updateLoyaltyPoints() {
@@ -237,6 +372,7 @@ export class Party extends Doc {
         'phone',
         'creditLimit',
         getOutstandingAmountColumn(fyo),
+        getPaybackDaysColumn(fyo),
       ],
     };
   }

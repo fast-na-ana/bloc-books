@@ -228,6 +228,12 @@ function getCompleteSidebar(): SidebarConfig {
           schemaName: 'JournalEntry',
         },
         {
+          label: t`Payment Promises`,
+          name: 'payment-promises',
+          route: '/list/PaymentPromise',
+          schemaName: 'PaymentPromise',
+        },
+        {
           label: t`Expenses`,
           name: 'expenses',
           route: '/list/Expense',

@@ -1,0 +1,53 @@
+{
+  "name": "PaymentPromise",
+  "label": "Payment Promise",
+  "naming": "random",
+  "keywordFields": ["party", "note"],
+  "fields": [
+    {
+      "fieldname": "name",
+      "label": "ID",
+      "fieldtype": "Data",
+      "required": true,
+      "readOnly": true,
+      "hidden": true
+    },
+    {
+      "fieldname": "party",
+      "label": "Customer / Supplier",
+      "fieldtype": "Link",
+      "target": "Party",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "date",
+      "label": "Promised On",
+      "fieldtype": "Date",
+      "required": true,
+      "section": "Default"
+    },
+    {
+      "fieldname": "followUpDate",
+      "label": "Follow Up On",
+      "fieldtype": "Date",
+      "section": "Default"
+    },
+    {
+      "fieldname": "settled",
+      "label": "Settled",
+      "fieldtype": "Check",
+      "default": false,
+      "section": "Default"
+    },
+    {
+      "fieldname": "note",
+      "label": "Note",
+      "fieldtype": "Text",
+      "required": true,
+      "placeholder": "What was promised, and by whom",
+      "section": "Default"
+    }
+  ],
+  "quickEditFields": ["party", "date", "followUpDate", "settled", "note"]
+}

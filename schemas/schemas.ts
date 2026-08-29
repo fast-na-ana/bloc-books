@@ -24,6 +24,7 @@ import CollectionRulesItems from './app/CollectionRulesItems.json';
 import CouponCode from './app/CouponCode.json';
 import AppliedCouponCodes from './app/AppliedCouponCodes.json';
 import Payment from './app/Payment.json';
+import PaymentPromise from './app/PaymentPromise.json';
 import PaymentMethod from './app/PaymentMethod.json';
 import PaymentFor from './app/PaymentFor.json';
 import PriceList from './app/PriceList.json';
@@ -123,6 +124,7 @@ export const appSchemas: Schema[] | SchemaStub[] = [
   CollectionRulesItems as Schema,
 
   Payment as Schema,
+  PaymentPromise as Schema,
   PaymentMethod as Schema,
   PaymentFor as Schema,
 

@@ -108,6 +108,14 @@
       "section": "Billing"
     },
     {
+      "fieldname": "paybackDays",
+      "label": "Payback Days",
+      "fieldtype": "Int",
+      "default": 0,
+      "readOnly": true,
+      "section": "Billing"
+    },
+    {
       "fieldname": "outstandingAmount",
       "label": "Outstanding Amount",
       "fieldtype": "Currency",

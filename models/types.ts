@@ -39,6 +39,7 @@ export enum ModelNameEnum {
   CouponCode = 'CouponCode',
   AppliedCouponCodes = 'AppliedCouponCodes',
   Payment = 'Payment',
+  PaymentPromise = 'PaymentPromise',
   PaymentMethod = 'PaymentMethod',
   PaymentFor = 'PaymentFor',
   PriceList = 'PriceList',

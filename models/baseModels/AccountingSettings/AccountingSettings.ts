@@ -27,6 +27,9 @@ export class AccountingSettings extends Doc {
   enablePartialPayment?: boolean;
   enableitemGroup?: boolean;
 
+  /** Days after which a customer counts as a late payer (section 8). */
+  latePayerDays?: number;
+
   /** PBKDF2 digest of the admin password. Never holds plaintext. */
   adminPasswordHash?: string;
 
