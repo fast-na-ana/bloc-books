@@ -325,7 +325,12 @@ export default defineComponent({
       return typeof this.doc?.addItem === 'function';
     },
     canShowExchangeRate(): boolean {
-      return this.hasDoc && !!this.doc.isMultiCurrency;
+      /**
+       * Single currency build: parties cannot be given a currency of their
+       * own, so no document is ever multi-currency and the exchange rate
+       * control has nothing to show.
+       */
+      return false;
     },
     exchangeRate(): number {
       if (!this.hasDoc || typeof this.doc.exchangeRate !== 'number') {

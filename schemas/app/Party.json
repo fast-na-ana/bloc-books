@@ -75,16 +75,16 @@
       "fieldtype": "Link",
       "target": "Currency",
       "placeholder": "INR",
-      "create": true,
-      "section": "Billing"
+      "section": "Billing",
+      "hidden": true
     },
     {
       "fieldname": "loyaltyProgram",
       "label": "Loyalty Program",
       "fieldtype": "Link",
       "target": "LoyaltyProgram",
-      "create": true,
-      "section": "Loyalty Program"
+      "section": "Loyalty Program",
+      "hidden": true
     },
     {
       "fieldname": "loyaltyPoints",
@@ -92,7 +92,8 @@
       "fieldtype": "Int",
       "readOnly": true,
       "default": 0,
-      "section": "Loyalty Program"
+      "section": "Loyalty Program",
+      "hidden": true
     },
     {
       "fieldname": "taxId",
@@ -118,8 +119,6 @@
     "phone",
     "address",
     "defaultAccount",
-    "loyaltyProgram",
-    "currency",
     "role",
     "taxId"
   ],

@@ -165,13 +165,6 @@ function getCompleteSidebar(): SidebarConfig {
           filters: routeFilters.SalesItems,
         },
         {
-          label: t`Loyalty Program`,
-          name: 'loyalty-program',
-          route: '/list/LoyaltyProgram',
-          schemaName: 'LoyaltyProgram',
-          hidden: () => !fyo.singles.AccountingSettings?.enableLoyaltyProgram,
-        },
-        {
           label: t`Pricing Rule`,
           name: 'pricing-rule',
           route: '/list/PricingRule',
