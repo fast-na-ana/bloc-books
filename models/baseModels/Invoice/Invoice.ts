@@ -34,6 +34,7 @@ import {
 } from 'models/helpers';
 import { StockTransfer } from 'models/inventory/StockTransfer';
 import { validateBatch } from 'models/inventory/helpers';
+import { AccountTypeEnum } from 'models/baseModels/Account/types';
 import { ModelNameEnum } from 'models/types';
 import { Money } from 'pesa';
 import { FieldTypeEnum, Schema } from 'schemas/types';
@@ -166,6 +167,29 @@ export abstract class Invoice extends Transactional {
     }
 
     return null;
+  }
+
+  /**
+   * Section 3: a cash sale is one settled immediately out of a Cash account.
+   * Its total is rounded to the nearest whole number.
+   */
+  async isCashSale(): Promise<boolean> {
+    if (!this.isSales || !this.makeAutoPayment) {
+      return false;
+    }
+
+    const account = this.autoPaymentAccount;
+    if (!account) {
+      return false;
+    }
+
+    const accountType = await this.fyo.getValue(
+      ModelNameEnum.Account,
+      account,
+      'accountType'
+    );
+
+    return accountType === AccountTypeEnum.Cash;
   }
 
   get autoStockTransferLocation(): string | null {
@@ -1203,8 +1227,19 @@ export abstract class Invoice extends Transactional {
     netTotal: { formula: () => this.getSum('items', 'amount', false) },
     taxes: { formula: async () => await this.getTaxSummary() },
     grandTotal: {
-      formula: async () => await this.getGrandTotal(),
-      dependsOn: ['loyaltyPoints'],
+      formula: async () => {
+        const grandTotal = await this.getGrandTotal();
+        if (!(await this.isCashSale())) {
+          return grandTotal;
+        }
+
+        /**
+         * The rounding difference is absorbed by the round off account when
+         * the ledger entries are balanced on submit.
+         */
+        return this.fyo.pesa(Math.round(grandTotal.float));
+      },
+      dependsOn: ['loyaltyPoints', 'makeAutoPayment'],
     },
     baseGrandTotal: {
       formula: () => (this.grandTotal as Money).mul(this.exchangeRate! ?? 1),
