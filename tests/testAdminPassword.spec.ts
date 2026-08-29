@@ -6,7 +6,11 @@ import {
 } from 'src/utils/passwordHash';
 import setupInstance from 'src/setup/setupInstance';
 import test from 'tape';
-import { getTestDbPath, getTestFyo, getTestSetupWizardOptions } from './helpers';
+import {
+  getTestDbPath,
+  getTestFyo,
+  getTestSetupWizardOptions,
+} from './helpers';
 
 /**
  * The renderer provides Web Crypto as a global. Electron running as plain node

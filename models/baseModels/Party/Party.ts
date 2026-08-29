@@ -1,20 +1,80 @@
-import { Fyo } from 'fyo';
+import { Fyo, t } from 'fyo';
 import { Doc } from 'fyo/model/doc';
 import {
   Action,
+  ColumnConfig,
   FiltersMap,
   FormulaMap,
   ListViewSettings,
+  RenderData,
   ValidationMap,
 } from 'fyo/model/types';
 import {
   validateEmail,
   validatePhoneNumber,
 } from 'fyo/model/validationFunction';
+import { ValidationError } from 'fyo/utils/errors';
 import { Money } from 'pesa';
 import { PartyRole } from './types';
 import { ModelNameEnum } from 'models/types';
 import { isLoyaltyProgramExpiredAndMaxed } from 'models/helpers';
+
+/**
+ * A credit limit of zero (or unset) means "no limit", so only a positive limit
+ * that the outstanding amount exceeds counts as over limit.
+ */
+export function isOverCreditLimit(row: Record<string, unknown>): boolean {
+  const creditLimit = row.creditLimit as Money | undefined;
+  const outstandingAmount = row.outstandingAmount as Money | undefined;
+
+  if (!creditLimit?.gt || creditLimit.isZero()) {
+    return false;
+  }
+
+  if (!outstandingAmount?.gt) {
+    return false;
+  }
+
+  return outstandingAmount.gt(creditLimit);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Outstanding amount, shown in red once it exceeds the party's credit limit.
+ */
+function getOutstandingAmountColumn(fyo: Fyo): ColumnConfig {
+  return {
+    label: t`Outstanding Amount`,
+    fieldname: 'outstandingAmount',
+    fieldtype: 'Currency',
+    render(row: RenderData) {
+      const values = row as unknown as Record<string, unknown>;
+      const formatted = escapeHtml(
+        fyo.format(row.outstandingAmount ?? fyo.pesa(0), 'Currency')
+      );
+
+      if (!isOverCreditLimit(values)) {
+        return { template: `<span>${formatted}</span>` };
+      }
+
+      const limit = fyo.format(row.creditLimit, 'Currency');
+      const title = escapeHtml(t`Over the credit limit of ${limit}`);
+
+      return {
+        template:
+          `<span class="text-red-600 dark:text-red-400 font-semibold" ` +
+          `title="${title}">${formatted}</span>`,
+      };
+    },
+  };
+}
 
 export class Party extends Doc {
   role?: PartyRole;
@@ -22,6 +82,7 @@ export class Party extends Doc {
   fromLead?: string;
   defaultAccount?: string;
   loyaltyPoints?: number;
+  creditLimit?: Money;
   outstandingAmount?: Money;
   async updateOutstandingAmount() {
     /**
@@ -169,10 +230,61 @@ export class Party extends Doc {
     },
   };
 
-  static getListViewSettings(): ListViewSettings {
+  static getListViewSettings(fyo: Fyo): ListViewSettings {
     return {
-      columns: ['name', 'email', 'phone', 'outstandingAmount'],
+      columns: [
+        'name',
+        'email',
+        'phone',
+        'creditLimit',
+        getOutstandingAmountColumn(fyo),
+      ],
     };
+  }
+
+  async beforeSync() {
+    await super.beforeSync();
+    await this.#guardCreditLimitChange();
+  }
+
+  /**
+   * Requirements section 8: credit limit changes require the admin password.
+   *
+   * Giving a limit to a party that has none yet is not a change to an existing
+   * limit (and only tightens control), so it is not gated. Raising, lowering
+   * or clearing an existing limit is.
+   */
+  async #guardCreditLimitChange() {
+    if (this.notInserted) {
+      return;
+    }
+
+    const rows = await this.fyo.db.getAllRaw(ModelNameEnum.Party, {
+      fields: ['creditLimit'],
+      filters: { name: this.name as string },
+    });
+
+    const previous = this.fyo.pesa(
+      (rows[0]?.creditLimit as string | number) ?? 0
+    );
+    const next = this.creditLimit ?? this.fyo.pesa(0);
+
+    if (previous.isZero() || previous.eq(next)) {
+      return;
+    }
+
+    const { requireAdminPassword } = await import('src/utils/adminGuard');
+    const isAllowed = await requireAdminPassword({
+      detail: this.fyo.t`Changing the credit limit for ${
+        this.name ?? ''
+      } requires the admin password.`,
+    });
+
+    if (!isAllowed) {
+      throw new ValidationError(
+        this.fyo.t`Credit limit not changed: admin password required.`
+      );
+    }
   }
 
   async afterDelete() {

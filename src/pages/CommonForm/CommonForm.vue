@@ -88,6 +88,27 @@
         <StatusPill v-if="hasDoc" :doc="doc" />
       </FormHeader>
 
+      <!-- Over credit limit banner -->
+      <div
+        v-if="isOverCreditLimit"
+        class="
+          mx-4
+          mt-4
+          px-4
+          py-3
+          rounded
+          border border-red-300
+          dark:border-red-900
+          bg-red-50
+          dark:bg-red-900 dark:bg-opacity-20
+          text-red-700
+          dark:text-red-400 dark:border-opacity-60
+          text-base
+        "
+      >
+        {{ overCreditLimitMessage }}
+      </div>
+
       <!-- Section Container -->
       <div
         v-if="hasDoc"
@@ -178,6 +199,7 @@ import { Doc } from 'fyo/model/doc';
 import { DEFAULT_CURRENCY } from 'fyo/utils/consts';
 import { ValidationError } from 'fyo/utils/errors';
 import { getDocStatus } from 'models/helpers';
+import { isOverCreditLimit } from 'models/baseModels/Party/Party';
 import { ModelNameEnum } from 'models/types';
 import { Field, Schema } from 'schemas/types';
 import Button from 'src/components/Button.vue';
@@ -265,6 +287,27 @@ export default defineComponent({
     };
   },
   computed: {
+    /**
+     * Requirements section 8: a party whose outstanding amount exceeds their
+     * credit limit is flagged in red.
+     */
+    isOverCreditLimit(): boolean {
+      if (!this.hasDoc || this.doc.schemaName !== ModelNameEnum.Party) {
+        return false;
+      }
+
+      return isOverCreditLimit(this.doc as unknown as Record<string, unknown>);
+    },
+    overCreditLimitMessage(): string {
+      const outstanding = this.fyo.format(
+        this.doc.outstandingAmount ?? this.fyo.pesa(0),
+        'Currency'
+      );
+      const limit = this.fyo.format(this.doc.creditLimit, 'Currency');
+
+      return this
+        .t`Over credit limit: outstanding ${outstanding} exceeds the limit of ${limit}.`;
+    },
     canShowBarcode(): boolean {
       if (!this.fyo.singles.InventorySettings?.enableBarcodes) {
         return false;

@@ -110,6 +110,12 @@
       "section": "Billing"
     },
     {
+      "fieldname": "creditLimit",
+      "label": "Credit Limit",
+      "fieldtype": "Currency",
+      "section": "Billing"
+    },
+    {
       "fieldname": "outstandingAmount",
       "label": "Outstanding Amount",
       "fieldtype": "Currency",
