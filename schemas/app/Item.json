@@ -147,6 +147,13 @@
       "default": false
     },
     {
+      "fieldname": "reorderLevel",
+      "label": "Low Stock Below",
+      "fieldtype": "Float",
+      "default": 0,
+      "section": "Inventory"
+    },
+    {
       "fieldname": "hasBatch",
       "label": "Has Batch",
       "fieldtype": "Check",
@@ -194,5 +201,9 @@
     "trackItem",
     "uom"
   ],
-  "keywordFields": ["name", "itemType", "for"]
+  "keywordFields": [
+    "name",
+    "itemType",
+    "for"
+  ]
 }

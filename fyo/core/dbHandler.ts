@@ -300,6 +300,24 @@ export class DatabaseHandler extends DatabaseBase {
     return (await this.#demux.callBespoke('getCashInHand')) as number;
   }
 
+  async getLowStockItems(): Promise<
+    { item: string; quantity: number; reorderLevel: number }[]
+  > {
+    return (await this.#demux.callBespoke('getLowStockItems')) as {
+      item: string;
+      quantity: number;
+      reorderLevel: number;
+    }[];
+  }
+
+  async getSalesOnDate(fromDate: string, toDate: string): Promise<number> {
+    return (await this.#demux.callBespoke(
+      'getSalesOnDate',
+      fromDate,
+      toDate
+    )) as number;
+  }
+
   async getIncomeAndExpenses(
     fromDate: string,
     toDate: string

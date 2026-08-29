@@ -113,6 +113,66 @@ export class BespokeQueries {
     return (debit ?? 0) - (credit ?? 0);
   }
 
+  /**
+   * Items whose tracked stock has fallen to or below their reorder level
+   * (requirements section 9). Items with no reorder level set are ignored,
+   * so the alert stays quiet until someone opts an item in.
+   */
+  static async getLowStockItems(
+    db: DatabaseCore
+  ): Promise<{ item: string; quantity: number; reorderLevel: number }[]> {
+    const items = (await db.knex!('Item')
+      .select('name', 'reorderLevel')
+      .where('trackItem', true)
+      .andWhere('reorderLevel', '>', 0)) as {
+      name: string;
+      reorderLevel: number;
+    }[];
+
+    if (!items.length) {
+      return [];
+    }
+
+    const balances = (await db.knex!('StockLedgerEntry')
+      .select('item')
+      .sum({ quantity: 'quantity' })
+      .whereIn(
+        'item',
+        items.map(({ name }) => name)
+      )
+      .groupBy('item')) as { item: string; quantity: number | null }[];
+
+    const onHand: Record<string, number> = {};
+    for (const { item, quantity } of balances) {
+      onHand[item] = quantity ?? 0;
+    }
+
+    return items
+      .map(({ name, reorderLevel }) => ({
+        item: name,
+        quantity: onHand[name] ?? 0,
+        reorderLevel,
+      }))
+      .filter(({ quantity, reorderLevel }) => quantity <= reorderLevel);
+  }
+
+  /**
+   * Net sales invoiced on a given day (requirements section 9).
+   */
+  static async getSalesOnDate(
+    db: DatabaseCore,
+    fromDate: string,
+    toDate: string
+  ): Promise<number> {
+    const result = (await db.knex!('SalesInvoice')
+      .where('submitted', true)
+      .andWhere('cancelled', false)
+      .andWhereBetween('date', [fromDate, toDate])
+      .sum({ total: 'netTotal' })) as { total: number | null }[];
+
+    return result[0]?.total ?? 0;
+  }
+
   static async getIncomeAndExpenses(
     db: DatabaseCore,
     fromDate: string,

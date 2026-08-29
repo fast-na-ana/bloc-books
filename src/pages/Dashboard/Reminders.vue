@@ -172,6 +172,19 @@ export default defineComponent({
         });
       }
 
+      if (fyo.singles.AccountingSettings?.enableInventory) {
+        const lowStock = await fyo.db.getLowStockItems();
+        for (const { item, quantity, reorderLevel } of lowStock) {
+          reminders.push({
+            key: `stock-${item}`,
+            label: fyo.t`${item} is low on stock`,
+            detail: fyo.t`${String(quantity)} left of ${String(reorderLevel)}`,
+            route: `/edit/Item/${item}`,
+            isOverdue: true,
+          });
+        }
+      }
+
       reminders.sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue));
       this.reminders = reminders.slice(0, MAX_SHOWN);
     },

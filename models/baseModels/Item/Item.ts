@@ -23,6 +23,8 @@ interface UOMConversionItem {
 export class Item extends Doc {
   itemCode?: string;
   trackItem?: boolean;
+  /** Stock at or below this counts as low (requirements section 9). */
+  reorderLevel?: number;
   itemType?: 'Product' | 'Service';
   for?: 'Purchases' | 'Sales' | 'Both';
   hasBatch?: boolean;

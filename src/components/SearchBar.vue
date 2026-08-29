@@ -395,6 +395,33 @@ export default defineComponent({
       for (const { shortcut, callback } of this.getShortcuts()) {
         this.shortcuts!.pmod.set(COMPONENT_NAME, [shortcut], callback);
       }
+
+      /**
+       * Requirements section 9 asks for space-bar driven quick lookup of
+       * customers and products. Ignored while the caret is in a field, so
+       * typing a space never opens the search.
+       */
+      this.shortcuts!.set(COMPONENT_NAME, ['Space'], () => {
+        if (this.openModal || this.isTyping()) {
+          return;
+        }
+
+        this.open();
+      });
+    },
+    isTyping(): boolean {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active) {
+        return false;
+      }
+
+      const tag = active.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        active.isContentEditable
+      );
     },
     open(): void {
       this.openModal = true;
