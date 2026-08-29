@@ -20,7 +20,11 @@ import { Item } from '../Item/Item';
 import { StockTransfer } from 'models/inventory/StockTransfer';
 import { isPesa } from 'fyo/utils';
 import { PricingRule } from '../PricingRule/PricingRule';
-import { getItemRateFromPriceList, getPricingRule } from 'models/helpers';
+import {
+  getItemRateFromPriceList,
+  getLastPurchaseRate,
+  getPricingRule,
+} from 'models/helpers';
 import { SalesInvoice } from '../SalesInvoice/SalesInvoice';
 import { getSuggestedBatchName } from 'models/inventory/helpers';
 import { ValuationMethod } from 'models/inventory/types';
@@ -37,6 +41,7 @@ export abstract class InvoiceItem extends Doc {
   amount?: Money;
   parentdoc?: Invoice;
   rate?: Money;
+  isBelowCost?: boolean;
 
   description?: string;
   hsnCode?: number;
@@ -147,6 +152,26 @@ export abstract class InvoiceItem extends Doc {
   }
 
   formulas: FormulaMap = {
+    isBelowCost: {
+      /**
+       * Section 3: flag a sale made below what the item was last bought for.
+       * Purchases are never "below cost", and an item never purchased has
+       * nothing to compare against.
+       */
+      formula: async () => {
+        if (!this.isSales || !this.item || !this.rate) {
+          return false;
+        }
+
+        const lastPurchaseRate = await getLastPurchaseRate(this.fyo, this.item);
+        if (!lastPurchaseRate || lastPurchaseRate.isZero()) {
+          return false;
+        }
+
+        return this.rate.lt(lastPurchaseRate);
+      },
+      dependsOn: ['item', 'rate'],
+    },
     description: {
       formula: async () =>
         (await this.fyo.getValue(

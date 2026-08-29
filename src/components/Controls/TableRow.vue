@@ -67,6 +67,7 @@
       :size="size"
       :df="df"
       :value="row[df.fieldname]"
+      :input-class="belowCostClass(df)"
       @change="(value) => onChange(df, value)"
       @focus="onFieldFocus(i)"
       @blur="onFieldBlur(i)"
@@ -140,6 +141,21 @@ export default {
     this.$options.components.FormControl = FormControl;
   },
   methods: {
+    /**
+     * Section 3: an item sold below what it was last purchased for shows its
+     * rate and amount in red.
+     */
+    belowCostClass(df) {
+      if (!this.row?.isBelowCost) {
+        return '';
+      }
+
+      if (df.fieldname !== 'rate' && df.fieldname !== 'amount') {
+        return '';
+      }
+
+      return 'text-red-600 dark:text-red-400 font-semibold';
+    },
     async onChange(df, value) {
       const fieldname = df.fieldname;
       this.errors[fieldname] = null;

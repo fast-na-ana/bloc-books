@@ -429,6 +429,57 @@ export function isInvoiceOverdue(doc: RenderData | Doc): boolean {
   return due.valueOf() < today.valueOf();
 }
 
+/**
+ * Most recent rate this item was purchased at, used to spot below-cost sales.
+ * Returns null when the item has never been purchased, in which case there is
+ * nothing to compare against.
+ */
+export async function getLastPurchaseRate(
+  fyo: Fyo,
+  item: string
+): Promise<Money | null> {
+  if (!item) {
+    return null;
+  }
+
+  /**
+   * Invoice items are child rows and carry no timestamps of their own, so the
+   * most recent purchase is found through the parent invoice's date.
+   */
+  const rows = (await fyo.db.getAllRaw(ModelNameEnum.PurchaseInvoiceItem, {
+    fields: ['rate', 'parent'],
+    filters: { item },
+  })) as { rate: string | number; parent: string }[];
+
+  if (!rows.length) {
+    return null;
+  }
+
+  const invoices = (await fyo.db.getAllRaw(ModelNameEnum.PurchaseInvoice, {
+    fields: ['name'],
+    filters: {
+      name: ['in', rows.map(({ parent }) => parent)],
+      submitted: true,
+      cancelled: false,
+    },
+    orderBy: 'date',
+    order: 'desc',
+    limit: 1,
+  })) as { name: string }[];
+
+  const latest = invoices[0]?.name;
+  if (!latest) {
+    return null;
+  }
+
+  const rate = rows.find(({ parent }) => parent === latest)?.rate;
+  if (rate === undefined || rate === null) {
+    return null;
+  }
+
+  return fyo.pesa(rate);
+}
+
 export function getInvoiceStatus(doc: RenderData | Doc): InvoiceStatus {
   if (doc.submitted && !doc.cancelled && doc.returnAgainst) {
     return 'Return';

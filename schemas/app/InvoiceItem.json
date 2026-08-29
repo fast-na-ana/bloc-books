@@ -145,10 +145,27 @@
       "label": "Stock Not Transferred",
       "fieldtype": "Float",
       "readOnly": true
+    },
+    {
+      "fieldname": "isBelowCost",
+      "label": "Below Cost",
+      "fieldtype": "Check",
+      "default": false,
+      "hidden": true,
+      "readOnly": true
     }
   ],
-  "tableFields": ["item", "tax", "qty", "rate", "amount"],
-  "keywordFields": ["item", "tax"],
+  "tableFields": [
+    "item",
+    "tax",
+    "qty",
+    "rate",
+    "amount"
+  ],
+  "keywordFields": [
+    "item",
+    "tax"
+  ],
   "quickEditFields": [
     "item",
     "account",
@@ -156,14 +173,12 @@
     "hsnCode",
     "tax",
     "rate",
-
     "transferQuantity",
     "transferUnit",
     "batch",
     "quantity",
     "unit",
     "unitConversionFactor",
-
     "amount",
     "setItemDiscountAmount",
     "itemDiscountAmount",
