@@ -97,16 +97,39 @@
     },
     {
       "fieldname": "referenceId",
-      "label": "Ref. / Cheque No.",
-      "placeholder": "Ref. / Cheque No.",
+      "label": "Transaction ID (TID)",
+      "placeholder": "Transaction ID",
+      "fieldtype": "Data",
+      "section": "Details",
+      "required": true
+    },
+    {
+      "fieldname": "referenceDate",
+      "label": "Document Date",
+      "placeholder": "Ref. Date",
+      "fieldtype": "Date",
+      "section": "Details",
+      "required": true
+    },
+    {
+      "fieldname": "paymentMethodType",
+      "label": "Payment Method Type",
+      "fieldtype": "Data",
+      "hidden": true,
+      "readOnly": true
+    },
+    {
+      "fieldname": "accountTitle",
+      "label": "Account Title",
+      "placeholder": "Bank account title",
       "fieldtype": "Data",
       "section": "Details"
     },
     {
-      "fieldname": "referenceDate",
-      "label": "Reference Date",
-      "placeholder": "Ref. Date",
-      "fieldtype": "Date",
+      "fieldname": "recipientName",
+      "label": "Recipient's Name",
+      "placeholder": "Recipient's name",
+      "fieldtype": "Data",
       "section": "Details"
     },
     {
@@ -187,5 +210,9 @@
     "attachment",
     "for"
   ],
-  "keywordFields": ["name", "party", "paymentType"]
+  "keywordFields": [
+    "name",
+    "party",
+    "paymentType"
+  ]
 }

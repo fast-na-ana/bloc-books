@@ -194,6 +194,10 @@ async function getPayments(fyo: Fyo, invoices: Invoice[]) {
       doc.paymentAccount = 'Creditors';
     }
     doc.amount = invoice.outstandingAmount;
+    // Verification details required on every payment (requirements section 8).
+    doc.referenceId = `${invoice.name ?? ''}-PAY`;
+    doc.referenceDate = invoice.date as Date;
+    doc.recipientName = invoice.party as string;
 
     // Discount
     if (invoice.isSales && Math.random() < 0.05) {

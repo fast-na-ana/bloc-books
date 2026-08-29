@@ -9,6 +9,7 @@ import {
   FormulaMap,
   HiddenMap,
   ListViewSettings,
+  RequiredMap,
   ValidationMap,
 } from 'fyo/model/types';
 import { NotFoundError, ValidationError } from 'fyo/utils/errors';
@@ -41,6 +42,9 @@ export class Payment extends Transactional {
   paymentType?: PaymentType;
   paymentMethod?: string;
   referenceType?: ModelNameEnum.SalesInvoice | ModelNameEnum.PurchaseInvoice;
+  paymentMethodType?: string;
+  accountTitle?: string;
+  recipientName?: string;
   for?: PaymentFor[];
   _accountsMap?: AccountTypeMap;
   initialAmount?: Money;
@@ -118,6 +122,33 @@ export class Payment extends Transactional {
     this.validateTotalReferenceAmount();
     await this.validateReferences();
     await this.validateReferencesAreSet();
+    await this.validateUniqueTransactionId();
+  }
+
+  /**
+   * Section 8: a transaction ID may only be recorded once, so the same bank
+   * or cash reference cannot be entered against two payments.
+   */
+  async validateUniqueTransactionId() {
+    const referenceId = this.referenceId as string | undefined;
+    if (!referenceId) {
+      return;
+    }
+
+    const duplicates = (await this.fyo.db.getAllRaw(ModelNameEnum.Payment, {
+      fields: ['name'],
+      filters: { referenceId, cancelled: false },
+    })) as { name: string }[];
+
+    const clash = duplicates.find(({ name }) => name !== this.name);
+    if (!clash) {
+      return;
+    }
+
+    throw new ValidationError(
+      this.fyo
+        .t`Transaction ID ${referenceId} is already recorded on payment ${clash.name}.`
+    );
   }
 
   async validateFor() {
@@ -613,6 +644,26 @@ export class Payment extends Transactional {
   }
 
   formulas: FormulaMap = {
+    paymentMethodType: {
+      /**
+       * Mirrored onto the payment so the hidden and required rules below can
+       * be evaluated without an async lookup.
+       */
+      formula: async () => {
+        if (!this.paymentMethod) {
+          return '';
+        }
+
+        const type = await this.fyo.getValue(
+          ModelNameEnum.PaymentMethod,
+          this.paymentMethod,
+          'type'
+        );
+
+        return typeof type === 'string' ? type : '';
+      },
+      dependsOn: ['paymentMethod'],
+    },
     account: {
       formula: async () => {
         const accountsMap = await this._getAccountsMap();
@@ -763,11 +814,22 @@ export class Payment extends Transactional {
   };
 
   hidden: HiddenMap = {
+    accountTitle: () => this.paymentMethodType === 'Cash',
+    recipientName: () => this.paymentMethodType !== 'Cash',
     amountPaid: () => this.writeoff?.isZero() ?? true,
     attachment: () =>
       !(this.attachment || !(this.isSubmitted || this.isCancelled)),
     for: () => !!((this.isSubmitted || this.isCancelled) && !this.for?.length),
     taxes: () => !this.taxes?.length,
+  };
+
+  required: RequiredMap = {
+    /**
+     * Section 8: a bank payment records the account title, a cash payment the
+     * recipient's name.
+     */
+    accountTitle: () => this.paymentMethodType !== 'Cash',
+    recipientName: () => this.paymentMethodType === 'Cash',
   };
 
   static filters: FiltersMap = {

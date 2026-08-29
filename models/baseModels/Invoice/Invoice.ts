@@ -1518,6 +1518,16 @@ export abstract class Invoice extends Transactional {
       amount: paymentAmount,
       [accountField]: this.account,
       referenceType,
+      /**
+       * Payments raised from an invoice are pre-filled with the verification
+       * details section 8 asks for, so they satisfy the same checks a manually
+       * entered payment does. The invoice number is unique, which keeps the
+       * duplicate transaction ID check meaningful.
+       */
+      referenceId: this.name,
+      referenceDate: this.date,
+      accountTitle: this.party,
+      recipientName: this.party,
       for: [
         {
           referenceType: this.schemaName,
