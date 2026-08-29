@@ -443,6 +443,34 @@ export class Payment extends Transactional {
     }
   }
 
+  /**
+   * Total still owed across every invoice this payment is applied to.
+   *
+   * Recomputed on each call rather than cached: the referenced invoices can
+   * be changed after the amount has been touched, and a cached figure left
+   * the form refusing valid amounts from a previously referenced invoice.
+   * It also sums the rows, so a payment settling several invoices is allowed
+   * to cover all of them rather than only the last.
+   */
+  async getReferencedOutstanding(): Promise<Money> {
+    let outstanding = this.fyo.pesa(0);
+
+    for (const row of this.for ?? []) {
+      if (!row.referenceType || !row.referenceName) {
+        continue;
+      }
+
+      const referenceDoc = (await this.fyo.doc.getDoc(
+        row.referenceType as string,
+        row.referenceName as string
+      )) as Invoice;
+
+      outstanding = outstanding.add(referenceDoc.outstandingAmount?.abs() ?? 0);
+    }
+
+    return outstanding;
+  }
+
   async validateReferenceOutstanding() {
     let outstandingAmount = this.fyo.pesa(0);
     for (const row of this.for ?? []) {
@@ -517,7 +545,8 @@ export class Payment extends Transactional {
           ? (this.amount as Money)
           : (this.amountPaid as Money);
 
-        const totalAmount = this.totalAmount as Money;
+        const totalAmount = await this.getReferencedOutstanding();
+        this.totalAmount = totalAmount;
         if (amount.lt(totalAmount)) {
           if (this.writeoff?.isZero()) {
             this.amount = totalAmount;
@@ -783,22 +812,14 @@ export class Payment extends Transactional {
         return;
       }
 
-      if (!this.totalAmount) {
-        for (const row of this.for ?? []) {
-          const referenceDoc = (await this.fyo.doc.getDoc(
-            row.referenceType as string,
-            row.referenceName as string
-          )) as Invoice;
+      const totalAmount = await this.getReferencedOutstanding();
+      this.totalAmount = totalAmount;
 
-          this.totalAmount = referenceDoc.outstandingAmount?.abs();
-        }
-      }
-
-      if ((value as Money).gt(this.totalAmount as Money)) {
+      if ((value as Money).gt(totalAmount)) {
         this.amount = this.initialAmount;
         throw new ValidationError(
           this.fyo.t`Payment amount cannot exceed ${this.fyo.format(
-            this.totalAmount,
+            totalAmount,
             'Currency'
           )}.`
         );
