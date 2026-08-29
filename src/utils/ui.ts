@@ -588,6 +588,22 @@ export async function commonDocSync(
   doc: Doc,
   useDialog = false
 ): Promise<boolean> {
+  /**
+   * Checklist B9: a second sale to the same customer on the same day is
+   * offered up for merging into that day's open invoice rather than raising
+   * another one.
+   */
+  const { mergeIntoSameDayInvoice } = await import('src/utils/sameDayMerge');
+  const mergedInto = await mergeIntoSameDayInvoice(doc);
+  if (mergedInto) {
+    showToast({
+      message: t`Items added to ${mergedInto}`,
+      type: 'success',
+    });
+    await routeTo(`/edit/${doc.schemaName}/${mergedInto}`);
+    return true;
+  }
+
   let success: boolean;
   if (useDialog) {
     success = !!(await showSubmitOrSyncDialog(doc, 'sync'));
