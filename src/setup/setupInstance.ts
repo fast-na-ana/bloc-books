@@ -16,7 +16,6 @@ import { numberSeriesDefaultsMap } from 'models/baseModels/Defaults/Defaults';
 import { InventorySettings } from 'models/inventory/InventorySettings';
 import { ValuationMethod } from 'models/inventory/types';
 import { ModelNameEnum } from 'models/types';
-import { createRegionalRecords } from 'src/regional';
 import {
   initializeInstance,
   setCurrencySymbols,
@@ -45,7 +44,6 @@ export default async function setupInstance(
 
   await createCurrencyRecords(fyo);
   await createAccountRecords(bankName, country, chartOfAccounts, fyo);
-  await createRegionalRecords(country, fyo);
   await createDefaultEntries(fyo);
   await createDefaultNumberSeries(fyo);
   await updateInventorySettings(fyo);

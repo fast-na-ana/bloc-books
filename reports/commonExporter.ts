@@ -1,6 +1,5 @@
 import { t } from 'fyo';
 import { Action } from 'fyo/model/types';
-import { Verb } from 'fyo/telemetry/types';
 import { getSavePath, showExportInFolder } from 'src/utils/ui';
 import { getIsNullOrUndef } from 'utils';
 import { generateCSV } from 'utils/csvParser';
@@ -53,7 +52,6 @@ async function exportReport(extention: ExportExtention, report: Report) {
   }
 
   await saveExportData(data, filePath);
-  report.fyo.telemetry.log(Verb.Exported, report.reportName, { extention });
 }
 
 function getJsonData(report: Report): string {

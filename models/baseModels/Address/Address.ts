@@ -6,7 +6,6 @@ import {
   ListViewSettings,
   ListsMap,
 } from 'fyo/model/types';
-import { codeStateMap } from 'regional/in';
 import { getCountryInfo } from 'utils/misc';
 
 export class Address extends Doc {
@@ -36,14 +35,8 @@ export class Address extends Doc {
   };
 
   static lists: ListsMap = {
-    state(doc?: Doc) {
-      const country = doc?.country as string | undefined;
-      switch (country) {
-        case 'India':
-          return Object.values(codeStateMap).sort();
-        default:
-          return [] as string[];
-      }
+    state() {
+      return [] as string[];
     },
     country() {
       return Object.keys(getCountryInfo()).sort();

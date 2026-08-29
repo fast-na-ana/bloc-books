@@ -1,11 +1,7 @@
 import { SchemaStub } from 'schemas/types';
-import IndianSchemas from './in';
-import SwissSchemas from './ch';
 
 /**
- * Regional Schemas are exported by country code.
+ * Region-specific schemas are not used: this build targets a single local
+ * business with no regional tax reporting.
  */
-export default { in: IndianSchemas, ch: SwissSchemas } as Record<
-  string,
-  SchemaStub[]
->;
+export default {} as Record<string, SchemaStub[]>;

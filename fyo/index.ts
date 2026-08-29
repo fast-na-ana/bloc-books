@@ -9,7 +9,6 @@ import { DocValue, FyoConfig } from './core/types';
 import { Config } from './demux/config';
 import { Doc } from './model/doc';
 import { ModelMap } from './model/types';
-import { TelemetryManager } from './telemetry/telemetry';
 import {
   DEFAULT_CURRENCY,
   DEFAULT_DISPLAY_PRECISION,
@@ -44,14 +43,13 @@ export class Fyo {
   currencySymbols: Record<string, string | undefined> = {};
 
   isTest: boolean;
-  telemetry: TelemetryManager;
   config: Config;
 
   constructor(conf: FyoConfig = {}) {
     this.isTest = conf.isTest ?? false;
     this.isElectron = conf.isElectron ?? true;
 
-    this.auth = new AuthHandler(this, conf.AuthDemux);
+    this.auth = new AuthHandler(this);
     this.db = new DatabaseHandler(this, conf.DatabaseDemux);
     this.doc = new DocHandler(this);
 
@@ -62,7 +60,6 @@ export class Fyo {
       wrapper: markRaw,
     });
 
-    this.telemetry = new TelemetryManager(this);
     this.config = new Config(this.isElectron && !this.isTest);
   }
 

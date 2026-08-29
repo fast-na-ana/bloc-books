@@ -13,11 +13,9 @@ import {
   ProtocolRequest,
   ProtocolResponse,
 } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import fs from 'fs';
 import path from 'path';
 import registerAppLifecycleListeners from './main/registerAppLifecycleListeners';
-import registerAutoUpdaterListeners from './main/registerAutoUpdaterListeners';
 import registerIpcMainActionListeners from './main/registerIpcMainActionListeners';
 import registerIpcMainMessageListeners from './main/registerIpcMainMessageListeners';
 import registerProcessListeners from './main/registerProcessListeners';
@@ -42,16 +40,8 @@ export class Main {
       { scheme: 'app', privileges: { secure: true, standard: true } },
     ]);
 
-    if (this.isDevelopment) {
-      autoUpdater.logger = console;
-    }
-
     // https://github.com/electron-userland/electron-builder/issues/4987
     app.commandLine.appendSwitch('disable-http2');
-    autoUpdater.requestHeaders = {
-      'Cache-Control':
-        'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
-    };
 
     this.registerListeners();
     if (this.isMac && this.isDevelopment) {
@@ -78,7 +68,6 @@ export class Main {
   registerListeners() {
     registerIpcMainMessageListeners(this);
     registerIpcMainActionListeners(this);
-    registerAutoUpdaterListeners(this);
     registerAppLifecycleListeners(this);
     registerProcessListeners(this);
   }

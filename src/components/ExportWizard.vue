@@ -88,7 +88,6 @@
 </template>
 <script lang="ts">
 import { t } from 'fyo';
-import { Verb } from 'fyo/telemetry/types';
 import { Field, FieldTypeEnum } from 'schemas/types';
 import { fyo } from 'src/initFyo';
 import {
@@ -259,9 +258,6 @@ export default defineComponent({
       }
 
       await ipc.saveData(data, filePath);
-      this.fyo.telemetry.log(Verb.Exported, this.schemaName, {
-        extension: this.exportFormat,
-      });
       showExportInFolder(fyo.t`Export Successful`, filePath);
     },
     getFileName() {

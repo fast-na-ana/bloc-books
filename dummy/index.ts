@@ -82,11 +82,6 @@ async function setOtherSettings(fyo: Fyo) {
     logo,
     address: address.name,
   });
-
-  const acc = await fyo.doc.getDoc(ModelNameEnum.AccountingSettings);
-  await acc.setAndSync({
-    gstin: '27LIN180000A1Z5',
-  });
 }
 
 /**
@@ -308,7 +303,6 @@ async function getSalesInvoices(
         quantity,
         account: item!.incomeAccount,
         amount: rate.mul(quantity),
-        tax: item!.tax,
         description: item!.description,
         hsnCode: item!.hsnCode,
       });

@@ -56,7 +56,6 @@ import { setLanguageMap } from './utils/language';
     },
   });
 
-  await fyo.telemetry.logOpened();
   app.mount('body');
 })();
 

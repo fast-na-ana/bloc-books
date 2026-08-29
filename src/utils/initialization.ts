@@ -27,7 +27,7 @@ export async function initializeInstance(
 
   await checkSingleLinks(fyo);
   await setSingles(fyo);
-  await setCreds(fyo);
+  await setLocalUser(fyo);
   await setVersion(fyo);
   setDeviceId(fyo);
   await setInstanceId(fyo);
@@ -103,7 +103,7 @@ async function checkSingleLinks(fyo: Fyo) {
   }
 }
 
-async function setCreds(fyo: Fyo) {
+async function setLocalUser(fyo: Fyo) {
   const email = (await fyo.getValue(
     ModelNameEnum.AccountingSettings,
     'email'

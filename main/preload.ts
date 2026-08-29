@@ -12,7 +12,6 @@ import type { BackendResponse } from 'utils/ipc/types';
 import { IPC_ACTIONS, IPC_CHANNELS, IPC_MESSAGES } from 'utils/messages';
 import type {
   ConfigFilesWithModified,
-  Creds,
   LanguageMap,
   SelectFileOptions,
   SelectFileReturn,
@@ -63,10 +62,6 @@ const ipc = {
     return ipcRenderer.send(IPC_MESSAGES.CLOSE_MAIN_WINDOW);
   },
 
-  async getCreds() {
-    return (await ipcRenderer.invoke(IPC_ACTIONS.GET_CREDS)) as Creds;
-  },
-
   async getLanguageMap(code: string) {
     return (await ipcRenderer.invoke(IPC_ACTIONS.GET_LANGUAGE_MAP, code)) as {
       languageMap: LanguageMap;
@@ -80,10 +75,6 @@ const ipc = {
       IPC_ACTIONS.GET_TEMPLATES,
       posTemplateWidth
     )) as TemplateFile[];
-  },
-
-  async initScheduler(time: string) {
-    await ipcRenderer.invoke(IPC_ACTIONS.INIT_SHEDULER, time);
   },
 
   async selectFile(options: SelectFileOptions): Promise<SelectFileReturn> {
@@ -112,10 +103,6 @@ const ipc = {
       IPC_ACTIONS.CHECK_DB_ACCESS,
       filePath
     )) as boolean;
-  },
-
-  async checkForUpdates() {
-    await ipcRenderer.invoke(IPC_ACTIONS.CHECK_FOR_UPDATES);
   },
 
   openLink(link: string) {
@@ -194,28 +181,8 @@ const ipc = {
     await ipcRenderer.invoke(IPC_ACTIONS.SHOW_ERROR, { title, content });
   },
 
-  async sendError(body: string) {
-    await ipcRenderer.invoke(IPC_ACTIONS.SEND_ERROR, body);
-  },
-
-  async sendAPIRequest(endpoint: string, options: RequestInit | undefined) {
-    return (await ipcRenderer.invoke(
-      IPC_ACTIONS.SEND_API_REQUEST,
-      endpoint,
-      options
-    )) as Promise<
-      {
-        [key: string]: string | number | boolean | Date | object | object[];
-      }[]
-    >;
-  },
-
   registerMainProcessErrorListener(listener: IPCRendererListener) {
     ipcRenderer.on(IPC_CHANNELS.LOG_MAIN_PROCESS_ERROR, listener);
-  },
-
-  registerTriggerFrontendActionListener(listener: IPCRendererListener) {
-    ipcRenderer.on(IPC_CHANNELS.TRIGGER_ERPNEXT_SYNC, listener);
   },
 
   registerConsoleLogListener(listener: IPCRendererListener) {

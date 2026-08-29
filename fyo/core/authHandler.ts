@@ -1,45 +1,23 @@
 import { Fyo } from 'fyo';
-import { AuthDemux } from 'fyo/demux/auth';
-import { AuthDemuxBase } from 'utils/auth/types';
-import { Creds } from 'utils/types';
-import { AuthDemuxConstructor } from './types';
-
-interface AuthConfig {
-  serverURL: string;
-  backend: string;
-  port: number;
-}
 
 interface Session {
   user: string;
-  token: string;
 }
 
+/**
+ * Tracks which local user is stamped onto `createdBy` / `modifiedBy`.
+ *
+ * This is not a login or permission system: the app runs entirely on one
+ * machine with no network authentication. Restricted actions are gated by the
+ * admin password instead (see `src/utils/adminGuard.ts`).
+ */
 export class AuthHandler {
-  #config: AuthConfig;
   #session: Session;
   fyo: Fyo;
-  #demux: AuthDemuxBase;
-  #creds?: Creds;
 
-  constructor(fyo: Fyo, Demux?: AuthDemuxConstructor) {
+  constructor(fyo: Fyo) {
     this.fyo = fyo;
-    this.#config = {
-      serverURL: '',
-      backend: 'sqlite',
-      port: 8000,
-    };
-
-    this.#session = {
-      user: '',
-      token: '',
-    };
-
-    if (Demux !== undefined) {
-      this.#demux = new Demux(fyo.isElectron);
-    } else {
-      this.#demux = new AuthDemux(fyo.isElectron);
-    }
+    this.#session = { user: '' };
   }
 
   set user(value: string) {
@@ -54,19 +32,7 @@ export class AuthHandler {
     return { ...this.#session };
   }
 
-  get config(): Readonly<AuthConfig> {
-    return { ...this.#config };
-  }
-
   init() {
     return null;
-  }
-
-  async getCreds(): Promise<Creds> {
-    if (!this.#creds) {
-      this.#creds = await this.#demux.getCreds();
-    }
-
-    return this.#creds;
   }
 }

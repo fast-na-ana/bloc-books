@@ -1,7 +1,6 @@
 import { DatabaseManager } from 'backend/database/manager';
 import { config } from 'dotenv';
 import { Fyo } from 'fyo';
-import { DummyAuthDemux } from 'fyo/tests/helpers';
 import { DateTime } from 'luxon';
 import path from 'path';
 import setupInstance from 'src/setup/setupInstance';
@@ -51,7 +50,6 @@ export function getTestDbPath(dbPath?: string) {
 export function getTestFyo(): Fyo {
   return new Fyo({
     DatabaseDemux: DatabaseManager,
-    AuthDemux: DummyAuthDemux,
     isTest: true,
     isElectron: false,
   });

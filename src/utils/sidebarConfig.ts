@@ -26,34 +26,6 @@ function getFilteredSidebar(sideBar: SidebarConfig): SidebarConfig {
   });
 }
 
-function getRegionalSidebar(): SidebarRoot[] {
-  const hasGstin = !!fyo.singles?.AccountingSettings?.gstin;
-  if (!hasGstin) {
-    return [];
-  }
-
-  return [
-    {
-      label: t`GST`,
-      name: 'gst',
-      icon: 'gst',
-      route: '/report/GSTR1',
-      items: [
-        {
-          label: t`GSTR1`,
-          name: 'gstr1',
-          route: '/report/GSTR1',
-        },
-        {
-          label: t`GSTR2`,
-          name: 'gstr2',
-          route: '/report/GSTR2',
-        },
-      ],
-    },
-  ];
-}
-
 function getInventorySidebar(): SidebarRoot[] {
   const hasInventory = !!fyo.singles.AccountingSettings?.enableInventory;
   if (!hasInventory) {
@@ -301,7 +273,6 @@ function getCompleteSidebar(): SidebarConfig {
     getReportSidebar(),
     getInventorySidebar(),
     getPOSSidebar(),
-    getRegionalSidebar(),
     {
       label: t`Setup`,
       name: 'setup',

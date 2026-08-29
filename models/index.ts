@@ -53,10 +53,6 @@ import { POSSettings } from './inventory/Point of Sale/POSSettings';
 import { POSProfile } from './baseModels/POSProfile/PosProfile';
 import { POSOpeningShift } from './inventory/Point of Sale/POSOpeningShift';
 import { POSClosingShift } from './inventory/Point of Sale/POSClosingShift';
-import { ERPNextSyncSettings } from './baseModels/ERPNextSyncSettings/ERPNextSyncSettings';
-import { ERPNextSyncQueue } from './baseModels/ERPNextSyncQueue/ERPNextSyncQueue';
-import { FetchFromERPNextQueue } from './baseModels/FetchFromERPNextQueue/FetchFromERPNextQueue';
-import { IntegrationErrorLog } from './baseModels/IntegrationErrorLog/IntegrationErrorLog';
 import { ItemEnquiry } from './baseModels/ItemEnquiry/ItemEnquiry';
 
 export const models = {
@@ -117,22 +113,16 @@ export const models = {
   POSProfile,
   POSOpeningShift,
   POSClosingShift,
-  // ERPNext Sync
-  ERPNextSyncSettings,
-  ERPNextSyncQueue,
-  FetchFromERPNextQueue,
   // Error Log
-  IntegrationErrorLog,
 } as ModelMap;
 
+/**
+ * No region-specific models are shipped; kept so callers stay unchanged.
+ */
+// eslint-disable-next-line @typescript-eslint/require-await
 export async function getRegionalModels(
-  countryCode: string
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _countryCode: string
 ): Promise<ModelMap> {
-  if (countryCode !== 'in') {
-    return {};
-  }
-
-  const { Address } = await import('./regionalModels/in/Address');
-  const { Party } = await import('./regionalModels/in/Party');
-  return { Address, Party };
+  return {};
 }

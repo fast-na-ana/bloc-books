@@ -6,29 +6,23 @@ import {
   dialog,
   ipcMain,
 } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import { constants } from 'fs';
 import fs from 'fs-extra';
 import path from 'path';
 import { SelectFileOptions, SelectFileReturn } from 'utils/types';
 import databaseManager from '../backend/database/manager';
-import { emitMainProcessError } from '../backend/helpers';
 import { Main } from '../main';
 import { DatabaseMethod } from '../utils/db/types';
 import { IPC_ACTIONS } from '../utils/messages';
-import { getUrlAndTokenString, sendError } from './contactMothership';
 import { getLanguageMap } from './getLanguageMap';
 import { getTemplates } from './getPrintTemplates';
 import { printHtmlDocument } from './printHtmlDocument';
 import {
   getConfigFilesWithModified,
   getErrorHandledReponse,
-  isNetworkError,
   setAndGetCleanedConfigFiles,
 } from './helpers';
 import { saveHtmlAsPdf } from './saveHtmlAsPdf';
-import { sendAPIRequest } from './api';
-import { initScheduler } from './initSheduler';
 
 export default function registerIpcMainActionListeners(main: Main) {
   ipcMain.handle(IPC_ACTIONS.CHECK_DB_ACCESS, async (_, filePath: string) => {
@@ -147,27 +141,6 @@ export default function registerIpcMainActionListeners(main: Main) {
     }
   );
 
-  ipcMain.handle(IPC_ACTIONS.SEND_ERROR, async (_, bodyJson: string) => {
-    await sendError(bodyJson, main);
-  });
-
-  ipcMain.handle(IPC_ACTIONS.CHECK_FOR_UPDATES, async () => {
-    if (main.isDevelopment || main.checkedForUpdate) {
-      return;
-    }
-
-    try {
-      await autoUpdater.checkForUpdates();
-    } catch (error) {
-      if (isNetworkError(error as Error)) {
-        return;
-      }
-
-      emitMainProcessError(error);
-    }
-    main.checkedForUpdate = true;
-  });
-
   ipcMain.handle(IPC_ACTIONS.GET_LANGUAGE_MAP, async (_, code: string) => {
     const obj = { languageMap: {}, success: true, message: '' };
     try {
@@ -213,10 +186,6 @@ export default function registerIpcMainActionListeners(main: Main) {
     }
   );
 
-  ipcMain.handle(IPC_ACTIONS.GET_CREDS, () => {
-    return getUrlAndTokenString();
-  });
-
   ipcMain.handle(IPC_ACTIONS.DELETE_FILE, async (_, filePath: string) => {
     return getErrorHandledReponse(async () => await fs.unlink(filePath));
   });
@@ -246,21 +215,6 @@ export default function registerIpcMainActionListeners(main: Main) {
       return getTemplates(posPrintWidth);
     }
   );
-
-  ipcMain.handle(IPC_ACTIONS.INIT_SHEDULER, async (_, interval: string) => {
-    return initScheduler(interval);
-  });
-
-  ipcMain.handle(
-    IPC_ACTIONS.SEND_API_REQUEST,
-    async (e, endpoint: string, options: RequestInit | undefined) => {
-      return sendAPIRequest(endpoint, options);
-    }
-  );
-
-  /**
-   * Database Related Actions
-   */
 
   ipcMain.handle(
     IPC_ACTIONS.DB_CREATE,
