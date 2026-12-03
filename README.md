@@ -70,8 +70,8 @@ yarn test
 **Prerequisites:** Node.js 18+, Yarn 1.x, and the native build tools for `better-sqlite3` (Python 3 and a C++ toolchain).
 
 ```bash
-git clone https://github.com/fast-na-ana/bloc2.git
-cd bloc2
+git clone https://github.com/fast-na-ana/bloc-books.git
+cd bloc-books
 yarn install
 yarn dev
 ```
